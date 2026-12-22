@@ -107,10 +107,10 @@ FILE STORAGE:
 - Contabo S3-compatible object storage.
 
 DEPLOYMENT:
-- Docker.
-- Docker Compose.
-- Ubuntu VPS.
-- HTTPS reverse proxy.
+- Native Ubuntu VPS.
+- systemd services.
+- Caddy HTTPS reverse proxy.
+- No Docker.
 
 All technology versions must be checked for compatibility before implementation.
 
@@ -120,15 +120,16 @@ All technology versions must be checked for compatibility before implementation.
 
 Every school operates independently inside RAMOBO.
 
-Example:
+All schools are accessed through the single main domain:
 
-school1.ramobo.com
-school2.ramobo.com
-school3.ramobo.com
+https://mtandaolabs.com
+
+There are no per-school subdomains. School context is established after
+sign-in from the user's authorised school memberships, or through a
+server-resolved school path for public school pages.
 
 Each school receives:
 - Unique school account.
-- Unique subdomain.
 - School logo.
 - School name.
 - School colours.
@@ -152,7 +153,7 @@ A school must never access another school's:
 - Reports.
 - Settings.
 
-The backend must determine the school from the verified hostname and authenticated membership. Never trust a school ID supplied by the client alone.
+The backend must determine the active school from the authenticated membership and server-side validation of the selected school. Never trust a school ID supplied by the client alone.
 
 ==================================================
 5. SCHOOL SUBSCRIPTIONS
@@ -932,7 +933,7 @@ STAGE 1: FOUNDATION
 - Configure Java and Spring Boot.
 - Configure PostgreSQL.
 - Configure Keycloak.
-- Configure Docker Compose.
+- Configure native services (systemd + Caddy reverse proxy).
 - Establish API conventions.
 - Implement tenant isolation.
 - Establish automated testing.

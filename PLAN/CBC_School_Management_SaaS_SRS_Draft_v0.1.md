@@ -31,7 +31,7 @@ The system will be developed by one developer. The implementation must therefore
 ### 3.1 In scope
 
 - SaaS school registration, onboarding, trials, plans and subscriptions.
-- School-specific subdomains, branding and tenant isolation.
+- School-specific branding and tenant isolation on the shared main domain (`https://mtandaolabs.com`), with no per-school subdomains.
 - User accounts, authentication, roles, permissions and audit logs.
 - Admissions, learner records, guardians and enrolments.
 - Academic years, terms, grades/classes, streams and learning areas.
@@ -83,19 +83,18 @@ The system must enforce least-privilege access. A parent must never see another 
 - The platform shall run one shared application and backend for multiple schools.
 - Each school shall have a unique tenant identifier.
 - Every school-owned record shall be associated with a tenant.
-- Tenant identity shall be derived and validated by the server using the authenticated session and verified hostname.
+- Tenant identity shall be derived and validated by the server from the authenticated session and the user's authorised school memberships; the server validates any selected school ID against those memberships.
 - Client-supplied tenant identifiers shall not be trusted as the sole basis for access.
 - APIs, database access and background jobs shall enforce tenant boundaries.
 - Automated tests shall attempt cross-tenant access and confirm it is denied.
 
 ### 5.2 School homepage and domain
 
-- The platform shall have one main domain for platform information, registration and central login.
-- Each school shall receive a unique subdomain, for example `schoolname.platformdomain.co.ke`.
-- Each subdomain shall load that school's homepage/portal branding and configuration.
+- The platform shall use one main domain, `https://mtandaolabs.com`, for platform information, registration, central login and all school portals.
+- Per-school subdomains shall not be used.
+- Public school information and branding shall be available on the main domain through a server-resolved school path (for example `/schools/<slug>`); after sign-in, users switch between their authorised schools without changing domain.
 - School branding shall include school name, logo, colours, contact details and permitted public notices/information.
-- Custom domains may be supported in a later phase.
-- A school subdomain shall not grant access by itself; authentication and tenant authorization remain mandatory.
+- The hostname shall never be used as proof of tenant identity; authentication, active school selection and tenant authorization remain mandatory.
 
 ### 5.3 Registration and approval
 
@@ -523,7 +522,7 @@ A later release may provide expense recording and categorisation, supporting aut
 | Database | PostgreSQL |
 | Authentication | Self-hosted Keycloak |
 | Local offline data | IndexedDB on web; SQLite on Android and Windows |
-| Deployment | Docker Compose on a cloud VPS |
+| Deployment | Native Ubuntu VPS with systemd, Caddy reverse proxy and HTTPS (no Docker) |
 | Payments | Safaricom Daraja per school; PayPal per school; separate SaaS subscription payment workflows |
 | Notifications | In-app/email initially; push notifications in a later stage |
 
@@ -586,7 +585,7 @@ Because this is a solo-developed product, avoid attempting all clients and modul
 - Establish development, test and production environments.
 
 ### Phase 1 – Secure web MVP
-- Tenant onboarding and school subdomains.
+- Tenant onboarding and school branding on the main domain.
 - Authentication, roles and audit.
 - School setup, academic years, classes, streams and teacher assignments.
 - Admissions and learner records.

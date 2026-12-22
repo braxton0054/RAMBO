@@ -7,7 +7,8 @@
 **Database:** PostgreSQL  
 **Auth:** Self-hosted Keycloak (OAuth 2.0 / OpenID Connect)  
 **Clients:** React + TypeScript web, Capacitor Android, Tauri Windows  
-**Deployment:** Native Ubuntu VPS with systemd + Nginx + HTTPS (no Docker)  
+**Domain:** `https://mtandaolabs.com` — single main domain, no school subdomains  
+**Deployment:** Native Ubuntu VPS with systemd + Caddy + HTTPS (no Docker)  
 **Status:** Locked build plan — all decisions resolved
 
 ---
@@ -25,14 +26,15 @@
 9. **School terms:** Default Kenyan three-term calendar template; each school can configure its own number of terms and dates.
 10. **Messaging channels:** Initial release supports in-app notifications and email. SMS and WhatsApp are later extensions.
 11. **Optional modules:** Core school management is in the base plan. Optional modules (boarding, transport, library, meals, custom services) are priced separately by Super Admin and may be bundled or discounted per school.
-12. **Deployment:** No Docker anywhere in development, testing or production. All services run natively on Ubuntu with systemd, Nginx reverse proxy and HTTPS.
+12. **Deployment:** No Docker anywhere in development, testing or production. All services run natively on Ubuntu with systemd, Caddy reverse proxy and HTTPS.
+13. **Domain and tenancy routing:** The platform uses the single main domain `https://mtandaolabs.com` for platform pages, school portals, parents and learners. No per-school subdomains are used. The active school is determined from the authenticated user's authorised school memberships and server-side validation; public school pages use a server-resolved path such as `/schools/<slug>`.
 
 ---
 
 ## 2. Architecture Baseline
 
 - **Backend:** Modular monolith in Spring Boot 4, REST API, Flyway migrations, OpenAPI documentation.
-- **Tenancy:** Shared database/schema with `school_id` on every school-owned table, composite tenant-aware foreign keys, PostgreSQL Row-Level Security, and server-side tenant resolution from verified hostname plus authenticated membership.
+- **Tenancy:** Shared database/schema with `school_id` on every school-owned table, composite tenant-aware foreign keys, PostgreSQL Row-Level Security, and server-side tenant resolution from authenticated membership plus a server-validated active school selection.
 - **Identity:** Keycloak OIDC; MFA required for Super Admin; permission-code authorization enforced at API level.
 - **Financial integrity:** Append-only ledger, reversal corrections, idempotent payment callbacks, transactional allocation.
 - **Offline sync:** Operation UUID, school/user/device/record IDs, operation type, base version, payload, status; server revalidation, idempotency, conflict reporting and incremental cursors.
@@ -62,7 +64,7 @@
 - Modular Spring Boot project structure and shared kernel (errors, auditing, pagination, IDs).
 - Flyway baseline migration and PostgreSQL connection setup.
 - Keycloak OIDC integration, Spring Security, JWT validation, role/permission translation.
-- Tenant context filter from hostname + membership; RLS session context.
+- Tenant context filter from authenticated membership and validated school selection; RLS session context.
 - Cross-tenant integration test harness using local PostgreSQL.
 - Health, readiness, OpenAPI and CI pipeline.
 
@@ -73,7 +75,7 @@
 ### Phase 2 — Platform & SaaS Core
 **Deliverables**
 - Super Admin and Platform Support access with mandatory MFA for Super Admin.
-- School registration, approval, onboarding, subdomains, profiles, branding, settings, module activation.
+- School registration, approval, onboarding, profiles, branding, settings and module activation on the main domain (no per-school subdomains).
 - School users, invitations, roles, permission codes, suspension/deactivation and audit logs.
 - Subscription plans, configurable monthly/quarterly/annual prices, plan modules, discounts, trials, renewals and expiry reminders.
 - Restricted-mode policy enforced at API level (new learner + fee payment allowed for admin/headteacher/bursar; other actions blocked; teachers/parents/learners inactive).
@@ -171,7 +173,7 @@
 **Deliverables**
 - Full test matrix: multi-tenant isolation, auth, permissions, guardian restrictions, multi-child payments, duplicate callbacks, reversals, subscription expiry, activation keys, teacher assignment, result approval, receipt restrictions, offline sync, conflicts, large datasets, file security, backup restore.
 - Security review, load testing, monitoring, encrypted off-site PostgreSQL backups and restore drills.
-- Native Ubuntu VPS deployment: PostgreSQL, Keycloak, Java backend, static web build, object storage, Nginx reverse proxy, systemd units, HTTPS certificates, firewall.
+- Native Ubuntu VPS deployment: PostgreSQL, Keycloak, Java backend, static web build, object storage, Caddy reverse proxy, systemd units, HTTPS certificates, firewall.
 - Pilot school onboarding, feedback fixes and production launch.
 - GitHub Pages landing page updated for RAMOBO.
 

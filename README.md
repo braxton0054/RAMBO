@@ -1,6 +1,7 @@
-# RAMBO
 
-Java 25 (Eclipse Temurin LTS) + Spring Boot 4 project.
+# RAMOBO
+
+Java 25 (Eclipse Temurin LTS) + Spring Boot 4 project for the RAMOBO school management SaaS.
 
 ## Versions
 
@@ -27,9 +28,8 @@ host; override with `SERVER_PORT=8080` or `--server.port=8080` if needed.
 java -jar target/rambo-0.0.1-SNAPSHOT.jar
 ```
 
-## GitHub Pages
+## Domain and hosting
 
-The static project page lives in `docs/` and is published from the `main`
-branch via GitHub Pages at https://braxton0054.github.io/RAMBO/.
-GitHub Pages is static hosting only, so the Spring Boot API runs locally or on
-a Java server rather than on Pages.
+- Official main domain: **https://mtandaolabs.com** (single domain, no school subdomains).
+- Static project page lives in `docs/`, served at the main domain via Caddy on the native Ubuntu VPS and also published from `main` via GitHub Pages at https://braxton0054.github.io/RAMBO/.
+- GitHub Pages is static hosting only, so the Spring Boot API runs locally or on the Java server rather than on Pages.
