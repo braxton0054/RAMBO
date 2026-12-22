@@ -45,6 +45,7 @@ The system will be developed by one developer. The implementation must therefore
 - Timetables, schemes of work, lesson plans and homework in phased releases.
 - Optional modules such as boarding, transport, library and school-defined services.
 - Web, Android and Windows clients sharing one backend.
+- Web application homepage download center for the Windows `.exe` installer and Android `.apk` application.
 - Offline data access, queued changes and synchronization.
 - Backup, restore, security, audit and operational monitoring.
 
@@ -460,6 +461,15 @@ Subject to user role and downloaded permissions:
 - Users shall see last sync time, pending count, errors and conflicts.
 - Revoked devices shall lose access when they next connect; the design shall minimise cached sensitive data.
 
+### 18.6 Automatic background synchronization and updates
+
+- Web, Android and Windows clients shall automatically synchronize queued local changes in the background when connectivity is available, in addition to manual "Sync Now".
+- Background synchronization shall respect device power/data constraints where supported and report pending count, last sync time, errors and conflicts.
+- The web application homepage at `https://mtandaolabs.com` shall provide official download links for the Windows installer (`.exe`) and Android application (`.apk`), with version and release notes.
+- Web, Android and Windows clients shall check for, download and apply updates automatically in the background where permitted.
+- Updates shall be signed and verified before installation: Tauri updater for Windows, signed APK/in-app update flow for Android, and service worker asset updates for web.
+- Background updates shall not interrupt active work; clients shall prompt the user when an install or restart is required and report version/update status.
+
 ## 19. School expenses
 
 A later release may provide expense recording and categorisation, supporting authorised users to record school spending and compare it with fee collections. Payroll is excluded from the initial scope.
@@ -523,6 +533,7 @@ A later release may provide expense recording and categorisation, supporting aut
 | Authentication | Self-hosted Keycloak |
 | Local offline data | IndexedDB on web; SQLite on Android and Windows |
 | Deployment | Native Ubuntu VPS with systemd, Caddy reverse proxy and HTTPS (no Docker) |
+| Distribution and updates | Web homepage download center for Windows `.exe` and Android `.apk`; signed background auto-updates and service worker updates |
 | Payments | Safaricom Daraja per school; PayPal per school; separate SaaS subscription payment workflows |
 | Notifications | In-app/email initially; push notifications in a later stage |
 
@@ -575,7 +586,7 @@ Technology versions must be checked for stable releases and compatibility before
 
 ## 23. Phased implementation recommendation
 
-Because this is a solo-developed product, avoid attempting all clients and modules simultaneously.
+Because this is a solo-developed product, keep the scope disciplined while building the web, Android and Windows clients together against the same backend, contracts and release pipeline from Phase 1; do not postpone Android or Windows until the backend is finished.
 
 ### Phase 0 – Detailed design
 - Confirm remaining business rules.
@@ -586,6 +597,7 @@ Because this is a solo-developed product, avoid attempting all clients and modul
 
 ### Phase 1 – Secure web MVP
 - Tenant onboarding and school branding on the main domain.
+- Buildable web, Android and Windows client shells sharing auth and API contracts; web homepage download center structure.
 - Authentication, roles and audit.
 - School setup, academic years, classes, streams and teacher assignments.
 - Admissions and learner records.

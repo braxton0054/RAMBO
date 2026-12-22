@@ -49,7 +49,7 @@ The system will consist of:
 6. Central Super Admin Dashboard.
 7. School-specific portals and dashboards.
 
-All three applications must be developed as part of the same project.
+All three applications must be developed together as part of the same project from the first phase, sharing API contracts, authentication, business rules, types, offline sync and release/update pipeline. No client is postponed until the backend is complete.
 
 They must share:
 - Authentication.
@@ -640,6 +640,18 @@ Messages:
 
 A lost offline device cannot be remotely wiped until it reconnects. This limitation must be documented.
 
+BACKGROUND SYNCHRONISATION:
+- Clients synchronise queued operations automatically in the background when online.
+- Manual Sync Now remains available.
+- Background sync respects device power/data constraints where supported and reports pending count, last sync time, errors and conflicts.
+
+AUTOMATIC UPDATES:
+- The web homepage hosts official Windows .exe and Android .apk downloads with version and release notes.
+- Web, Android and Windows clients check for updates automatically in the background.
+- Updates are signed and verified before installation.
+- Windows uses Tauri updater; Android uses signed APK/in-app update flow; web uses service worker asset updates.
+- Active work is never interrupted; the user is prompted when install/restart is required.
+
 ==================================================
 18. DATABASE DESIGN
 ==================================================
@@ -870,6 +882,8 @@ It must include:
 - Notifications.
 - Audit views.
 - Offline synchronisation.
+- Public homepage with official download center for Windows (.exe) and Android (.apk) applications.
+- Automatic background update checks and service worker updates.
 
 ==================================================
 21. ANDROID APPLICATION
@@ -895,6 +909,9 @@ Initial workflows:
 - Offline access.
 - Synchronisation.
 
+- Background automatic synchronisation.
+- Automatic background update checks and signed APK/in-app updates.
+
 Use secure Android storage and SQLite for offline data.
 
 ==================================================
@@ -919,6 +936,10 @@ Initial workflows:
 - Offline operations.
 - Synchronisation.
 
+- .exe installer distributed from the web homepage download center.
+- Automatic background update checks, signed downloads and background installation via Tauri updater.
+- Background automatic synchronisation.
+
 Use Tauri and SQLite.
 
 The desktop application must connect to the same backend as web and Android.
@@ -927,103 +948,62 @@ The desktop application must connect to the same backend as web and Android.
 23. IMPLEMENTATION ROADMAP
 ==================================================
 
-STAGE 1: FOUNDATION
+All client applications are built together from the start and remain buildable in CI throughout the project.
+
+STAGE 1: FOUNDATION + CLIENT SHELLS
 - Finalise database design.
-- Establish repositories.
+- Establish repository with backend, shared TS packages, web, Android and Windows.
 - Configure Java and Spring Boot.
 - Configure PostgreSQL.
 - Configure Keycloak.
 - Configure native services (systemd + Caddy reverse proxy).
-- Establish API conventions.
+- Establish API conventions, shared types, auth flow, offline sync protocol and update/version framework.
 - Implement tenant isolation.
-- Establish automated testing.
+- Establish automated testing and CI matrix building all three clients.
 
-STAGE 2: PLATFORM FOUNDATION
+STAGE 2: PLATFORM FOUNDATION (ALL CLIENTS CONNECTED)
 - Super Admin.
-- School registration.
-- School domains.
-- School profiles.
+- School registration and onboarding on main domain https://mtandaolabs.com.
+- School profiles and branding (no per-school subdomains).
 - User management.
 - Roles and permissions.
 - Subscription plans.
 - Free trials.
 - Activation keys.
+- Web homepage download center for Windows .exe and Android .apk.
+- Sign-in and basic dashboards on web, Android and Windows.
 
-STAGE 3: SCHOOL MANAGEMENT
-- Academic years.
-- Terms.
-- Classes.
-- Streams.
-- Learners.
-- Guardians.
-- Admissions.
-- Staff.
-- Teacher assignments.
+STAGE 3: SCHOOL MANAGEMENT (WEB + WINDOWS + ANDROID)
+- Academic years, terms, classes, streams.
+- Learners, guardians, admissions, staff, teacher assignments.
+- Web admin workflows; Windows admissions/learner management; Android class lists and profiles.
 
-STAGE 4: FINANCIAL MANAGEMENT
-- Fee structures.
-- Charges.
-- Fee accounts.
-- Payments.
-- Multiple-child allocations.
-- M-Pesa integration.
-- PayPal integration.
-- Bank and cash recording.
-- Reconciliation.
-- Receipts.
+STAGE 4: FINANCIAL MANAGEMENT (WEB + WINDOWS + ANDROID)
+- Fee structures, charges, fee accounts, payments, multiple-child allocations.
+- M-Pesa integration, PayPal integration, bank and cash recording, reconciliation, receipts.
 - Subscription expiry restrictions.
+- Web bursar/parent flows; Windows finance/printing; Android parent balances and payments.
 
-STAGE 5: ACADEMIC MANAGEMENT
-- Attendance.
-- Timetables.
-- CBC assessments.
-- Class teacher workflows.
-- Approval.
-- Report cards.
-- KNEC exports.
+STAGE 5: ACADEMIC MANAGEMENT (WEB + ANDROID + WINDOWS)
+- Attendance, timetables, CBC assessments, class teacher workflows, approval, report cards, KNEC exports.
+- Web full academic and learner/parent portals; Android teacher/parent workflows; Windows academic drafts, reports and printing.
 
-STAGE 6: WEB APPLICATION
-- Complete administration workflows.
-- Super Admin.
-- School dashboards.
-- Teacher portal.
-- Parent portal.
-- Learner portal.
+STAGE 6: AUTOMATIC SYNC, UPDATES & DISTRIBUTION
+- Shared offline sync engine across web, Android and Windows.
+- Automatic background synchronisation, retry/backoff and conflict handling.
+- Signed release pipeline and web homepage downloads.
+- Automatic background updates for web, Android and Windows.
 
-STAGE 7: ANDROID APPLICATION
-- Authentication.
-- Teacher workflows.
-- Parent workflows.
-- Offline storage.
-- Synchronisation.
+STAGE 7: OPTIONAL MODULES (ALL CLIENTS)
+- Boarding, transport, library, meals, extensible services.
+- Per-school enable/disable, module permissions, pricing and historical preservation.
 
-STAGE 8: WINDOWS DESKTOP
-- Desktop installation.
-- Admissions.
-- Finance.
-- Printing.
-- Reports.
-- Offline storage.
-- Synchronisation.
-
-STAGE 9: OPTIONAL MODULES
-- Boarding.
-- Transport.
-- Library.
-- Meals.
-- Extensible services.
-
-STAGE 10: TESTING AND DEPLOYMENT
-- Tenant isolation testing.
-- Payment testing.
-- Security testing.
-- Offline testing.
-- Performance testing.
-- Backup restoration.
+STAGE 8: TESTING, HARDENING, DEPLOYMENT & GO-LIVE
+- Tenant isolation testing, payment testing, security testing, offline testing, update testing, performance testing, backup restoration.
 - Pilot schools.
-- Production deployment.
+- Production deployment at https://mtandaolabs.com.
 
-All three client applications must remain part of the project throughout development. Do not complete the backend and forget Android or Windows.
+All three client applications remain part of the project throughout development. Do not complete the backend and forget Android or Windows.
 
 ==================================================
 24. TESTING REQUIREMENTS
