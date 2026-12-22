@@ -125,11 +125,21 @@ builds the `.exe` installer on `windows-latest`.
 - Local deployment credentials for the initial platform administrator are stored only on the
   server in `/root/.ramobo-admin-credentials` (mode `600`).
 
-## CI
+## CI and automatic releases
 
-`.github/workflows/ci.yml` runs four native jobs on every push:
+`.github/workflows/ci.yml` runs four native jobs on every push and pull request:
 
 1. Backend on Ubuntu with native PostgreSQL service (no containers), running `./mvnw clean verify`.
 2. Web build and typecheck.
-3. Android debug APK build with Capacitor sync.
-4. Windows NSIS `.exe` build with Tauri 2, uploaded as an artifact.
+3. Signed Android release APK build with Capacitor sync.
+4. Windows NSIS `.exe` build with Tauri 2.
+
+On every push to `main`, after all four jobs pass, a `publish` job creates/updates the
+GitHub Release `latest` with `ramobo-android.apk`, `ramobo-windows-setup.exe` and
+`ramobo-web.tar.gz`.
+
+The VPS runs `ramobo-release-sync.timer` every five minutes. It downloads the latest
+release assets, updates the download center files and the `app_releases` metadata, and
+deploys the web build to `/var/www/ramobo/app` with `rsync --delete`. Pushing to `main`
+therefore updates the live web app, the Android APK and the Windows installer
+automatically, with no manual upload step.

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ApiError, APP_NAME, APP_TAGLINE, MAIN_DOMAIN, type User } from '@ramobo/shared';
 import { api, tokenStore } from './api';
 import { Link, navigate, usePathname } from './router';
+import { isNativeShell } from './native';
 import HomePage from './pages/HomePage';
 import RegisterPage from './pages/RegisterPage';
 import LoginPage from './pages/LoginPage';
@@ -11,6 +12,7 @@ import PublicSchoolPage from './pages/PublicSchoolPage';
 
 export default function App() {
   const pathname = usePathname();
+  const native = isNativeShell();
   const [session, setSession] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
 
@@ -49,9 +51,19 @@ export default function App() {
     navigate('/');
   }, []);
 
+  useEffect(() => {
+    if (native && pathname === '/' && session) {
+      navigate(session.platformRole ? '/platform' : '/app');
+    }
+  }, [native, pathname, session]);
+
   let page: ReactNode;
   if (pathname === '/') {
-    page = <HomePage session={session} />;
+    page = native ? (
+      <LoginPage session={session} onSignIn={signIn} onSignOut={signOut} />
+    ) : (
+      <HomePage session={session} />
+    );
   } else if (pathname === '/register') {
     page = <RegisterPage />;
   } else if (pathname === '/login') {
@@ -88,8 +100,8 @@ export default function App() {
         </Link>
         <nav aria-label="Primary">
           <Link to="/">Home</Link>
-          <a href="/#downloads">Downloads</a>
-          <Link to="/register">Register school</Link>
+          {!native && <a href="/#downloads">Downloads</a>}
+          {!native && <Link to="/register">Register school</Link>}
           {session?.platformRole && <Link to="/platform">Platform</Link>}
           {session && session.memberships.length > 0 && <Link to="/app">Workspace</Link>}
           {session ? (
@@ -117,7 +129,7 @@ export default function App() {
         <span className="footer-links">
           <a href={MAIN_DOMAIN}>{MAIN_DOMAIN.replace('https://', '')}</a>
           <a href="https://github.com/braxton0054/RAMBO">GitHub</a>
-          <Link to="/register">Register school</Link>
+          {!native && <Link to="/register">Register school</Link>}
         </span>
       </footer>
     </div>

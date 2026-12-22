@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { ApiError, type User } from '@ramobo/shared';
 import { Link, navigate } from '../router';
+import { isNativeShell } from '../native';
 
 interface Props {
   session: User | null;
@@ -95,9 +96,11 @@ export default function LoginPage({ session, onSignIn, onSignOut }: Props) {
           {submitting ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
-      <p className="fine-print">
-        New school? <Link to="/register">Register your school</Link> for a three-month trial.
-      </p>
+      {!isNativeShell() && (
+        <p className="fine-print">
+          New school? <Link to="/register">Register your school</Link> for a three-month trial.
+        </p>
+      )}
     </section>
   );
 }

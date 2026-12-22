@@ -8,6 +8,7 @@ import {
 } from '@ramobo/shared';
 import { api } from '../api';
 import { Link } from '../router';
+import { isNativeShell } from '../native';
 
 const fallbackDownloads: ReleaseInfo[] = [
   {
