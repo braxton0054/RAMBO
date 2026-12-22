@@ -24,7 +24,7 @@ public record AuthPrincipal(
 	}
 
 	public boolean isSuperAdmin() {
-		return "SUPER_ADMIN".equals(platformRole);
+		return "OWNER".equals(platformRole) || "SUPER_ADMIN".equals(platformRole);
 	}
 
 	public Optional<Membership> membership(UUID schoolId) {

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   ApiError,
+  PLATFORM_ROLE_LABELS,
+  canManagePlatform,
   formatKes,
   type PlatformSummary,
   type PlanAdmin,
@@ -219,7 +221,7 @@ export default function PlatformPage({ session, authReady, onSignOut }: Props) {
         </div>
         <div className="workspace-user">
           <span>
-            {session.displayName} · {session.platformRole === 'SUPER_ADMIN' ? 'Super Admin' : 'Platform Support'}
+            {session.displayName} · {PLATFORM_ROLE_LABELS[session.platformRole] ?? session.platformRole}
           </span>
           <div className="inline-actions">
             <button className="button ghost small" type="button" onClick={() => void load()}>
@@ -340,7 +342,7 @@ export default function PlatformPage({ session, authReady, onSignOut }: Props) {
                       )}
                     </td>
                     <td>
-                      {school.status === 'PENDING' && session.platformRole === 'SUPER_ADMIN' && (
+                      {school.status === 'PENDING' && canManagePlatform(session.platformRole) && (
                         <div className="row-actions">
                           <select
                             value={selectedPlan}
@@ -373,7 +375,7 @@ export default function PlatformPage({ session, authReady, onSignOut }: Props) {
                           </button>
                         </div>
                       )}
-                      {school.status !== 'PENDING' && session.platformRole === 'SUPER_ADMIN' && (
+                      {school.status !== 'PENDING' && canManagePlatform(session.platformRole) && (
                         <div className="row-actions">
                           {['TRIAL', 'ACTIVE', 'RESTRICTED'].includes(school.status) && (
                             <button
@@ -397,7 +399,7 @@ export default function PlatformPage({ session, authReady, onSignOut }: Props) {
                           )}
                         </div>
                       )}
-                      {session.platformRole !== 'SUPER_ADMIN' && <span className="sub">Read only</span>}
+                      {!canManagePlatform(session.platformRole) && <span className="sub">Read only</span>}
                     </td>
                   </tr>
                 );
@@ -443,7 +445,7 @@ export default function PlatformPage({ session, authReady, onSignOut }: Props) {
                       </span>
                     </td>
                     <td>
-                      {session.platformRole === 'SUPER_ADMIN' && (
+                      {canManagePlatform(session.platformRole) && (
                         <button className="button ghost small" type="button" onClick={() => editPlan(plan)}>
                           Edit
                         </button>
@@ -456,7 +458,7 @@ export default function PlatformPage({ session, authReady, onSignOut }: Props) {
           </div>
         )}
 
-        {session.platformRole === 'SUPER_ADMIN' && (
+        {canManagePlatform(session.platformRole) && (
           <form className="stack-form" onSubmit={submitPlan}>
             <h3>{editingPlan ? `Edit ${editingPlan.code}` : 'New plan'}</h3>
             <div className="two-col">

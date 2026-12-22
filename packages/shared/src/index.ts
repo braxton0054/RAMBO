@@ -76,7 +76,7 @@ export interface User {
   userId: string;
   email: string;
   displayName: string;
-  platformRole: 'SUPER_ADMIN' | 'PLATFORM_SUPPORT' | null;
+  platformRole: 'OWNER' | 'SUPER_ADMIN' | 'PLATFORM_SUPPORT' | null;
   memberships: Membership[];
 }
 
@@ -678,6 +678,17 @@ export function createApiClient({ baseUrl = '', fetchImpl = fetch, getToken }: A
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>;
+
+export const PLATFORM_ROLE_LABELS: Record<string, string> = {
+  OWNER: 'Owner',
+  SUPER_ADMIN: 'Super Admin',
+  PLATFORM_SUPPORT: 'Platform Support',
+};
+
+/** True for roles allowed to change schools and plans. */
+export function canManagePlatform(role: string | null): boolean {
+  return role === 'OWNER' || role === 'SUPER_ADMIN';
+}
 
 export function formatKes(amount: number): string {
   return new Intl.NumberFormat('en-KE', {
