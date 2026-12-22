@@ -11,14 +11,28 @@ def releaseStorePassword = System.getenv("RAMOBO_ANDROID_KEYSTORE_PASSWORD")
 def releaseKeyAlias = System.getenv("RAMOBO_ANDROID_KEY_ALIAS") ?: "ramobo"
 def releaseKeyPassword = System.getenv("RAMOBO_ANDROID_KEY_PASSWORD")
 
+// Every build gets a monotonically increasing version so Android treats a new
+// APK as an upgrade of the installed app instead of a fresh package.
+def buildNumber = 1
+def providedBuildNumber = System.getenv("RAMOBO_BUILD_NUMBER")
+try {
+    if (providedBuildNumber != null && providedBuildNumber.trim().isInteger()) {
+        buildNumber = providedBuildNumber.trim().toInteger()
+    } else {
+        buildNumber = ['git', 'rev-list', '--count', 'HEAD'].execute(null, rootDir).text.trim().toInteger()
+    }
+} catch (Exception ignored) {
+    buildNumber = 1
+}
+
 android {
     namespace = "com.ramobo.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.ramobo.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "0.1.0"
+        versionCode buildNumber
+        versionName "0.1." + buildNumber
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

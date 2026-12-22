@@ -96,6 +96,7 @@ jobs:
       - name: Build signed release APK
         working-directory: android/android
         env:
+          RAMOBO_BUILD_NUMBER: ${{ github.run_number }}
           RAMOBO_ANDROID_KEYSTORE: ${{ runner.temp }}/ramobo-release.keystore
           RAMOBO_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           RAMOBO_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -120,6 +121,10 @@ jobs:
           cache: pnpm
       - uses: dtolnay/rust-toolchain@stable
       - run: pnpm install --frozen-lockfile
+      - name: Set build version
+        shell: bash
+        run: |
+          node -e "const fs=require('fs');const p='windows/src-tauri/tauri.conf.json';const c=JSON.parse(fs.readFileSync(p,'utf8'));c.version='0.1.${{ github.run_number }}';fs.writeFileSync(p,JSON.stringify(c,null,2)+'\n');"
       - name: Build Windows installer
         run: pnpm --filter @ramobo/windows build
       - uses: actions/upload-artifact@v4
@@ -144,7 +149,7 @@ jobs:
           find artifacts -name '*.apk' -exec cp {} release/ramobo-android.apk \;
           find artifacts -name '*.exe' -exec cp {} release/ramobo-windows-setup.exe \;
           find artifacts -name 'ramobo-web.tar.gz' -exec cp {} release/ \;
-          echo "${{ github.sha }}" > release/version.txt
+          echo "0.1.${{ github.run_number }}" > release/version.txt
           ls -lh release
       - name: Publish release
         uses: softprops/action-gh-release@v2
