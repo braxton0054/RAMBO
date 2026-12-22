@@ -1,55 +1,76 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RAMOBO — School Management SaaS</title>
+  <title>RAMOBO — Smarter Schools. Better Management.</title>
+  <meta name="description" content="RAMOBO is a multi-tenant CBC school management SaaS for private schools in Kenya, served on https://mtandaolabs.com.">
   <style>
-    :root { color-scheme: dark; }
+    :root { color-scheme: light; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
       display: grid;
       place-items: center;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #1b2a4a, #0b1120 60%);
-      color: #e6edf7;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(8, 126, 131, 0.16), transparent 30rem),
+        #f4f9f8;
+      color: #15343b;
       padding: 2rem;
     }
     main {
-      max-width: 640px;
+      max-width: 680px;
       width: 100%;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid #2b3a55;
-      border-radius: 16px;
+      background: #fff;
+      border: 1px solid #dce8e6;
+      border-radius: 18px;
       padding: 2.5rem;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 18px 45px rgba(7, 94, 99, 0.12);
     }
-    h1 { margin: 0 0 0.5rem; font-size: 2.5rem; letter-spacing: 0.08em; }
-    .tagline { color: #8fb4ff; font-weight: 600; margin: 0 0 1.5rem; }
-    p { line-height: 1.6; color: #c7d2e5; }
-    ul { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
-    li { background: #111c32; border: 1px solid #26344d; border-radius: 8px; padding: 0.65rem 0.85rem; }
-    code { color: #9fe6b8; }
-    a { color: #8fb4ff; }
-    footer { margin-top: 1.75rem; font-size: 0.9rem; color: #8a9ab5; }
+    .mark {
+      width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center;
+      background: linear-gradient(135deg, #087e83, #075e63); color: #fff; font-weight: 800; font-size: 1.3rem;
+    }
+    h1 { margin: 1rem 0 0.35rem; font-size: 2.4rem; letter-spacing: 0.04em; }
+    .tagline { color: #087e83; font-weight: 700; margin: 0 0 1.25rem; }
+    p { line-height: 1.65; color: #4b6570; }
+    ul { list-style: none; padding: 0; display: grid; gap: 0.55rem; margin: 1.5rem 0; }
+    li { background: #f2faf9; border: 1px solid #dce8e6; border-radius: 9px; padding: 0.7rem 0.9rem; }
+    code { color: #075e63; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+    a.button {
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 10px; padding: 0.8rem 1.2rem; font-weight: 700; text-decoration: none;
+      background: #087e83; color: #fff;
+    }
+    a.button.ghost { background: #fff; color: #15343b; border: 1px solid #c9dcda; }
+    footer { margin-top: 1.75rem; font-size: 0.9rem; color: #6a8188; }
+    footer a { color: #075e63; font-weight: 600; }
   </style>
 </head>
 <body>
   <main>
+    <div class="mark">R</div>
     <h1>RAMOBO</h1>
-    <p class="tagline">Java 25 LTS (Eclipse Temurin) + Spring Boot 4</p>
-    <p>Smarter Schools. Better Management. A multi-tenant CBC school management platform for private schools in Kenya.</p>
+    <p class="tagline">Smarter Schools. Better Management.</p>
+    <p>Multi-tenant CBC school management SaaS for private schools in Kenya: admissions, CBC academics, fees, M-Pesa and PayPal, parent communication, and web, Android and Windows apps built together.</p>
     <ul>
-      <li>Java: <code>25.0.5.1</code> — Eclipse Temurin LTS</li>
-      <li>Framework: <code>Spring Boot 4.2.1</code></li>
-      <li>Build: <code>Maven 3.10.3</code></li>
-      <li>Domain: <code>https://mtandaolabs.com</code> — single main domain, no subdomains</li>
-      <li>Local API: <code>http://localhost:8081</code></li>
+      <li>Main domain: <code>https://mtandaolabs.com</code> — single domain, no school subdomains</li>
+      <li>Backend: Java 25 LTS (Eclipse Temurin) + Spring Boot 4.2.1 + PostgreSQL</li>
+      <li>Clients: React web, Capacitor Android, Tauri Windows</li>
+      <li>Downloads: Windows <code>.exe</code> and Android <code>.apk</code> from the web homepage download center</li>
+      <li>Deployment: native Ubuntu VPS with systemd + Caddy + HTTPS (no Docker)</li>
     </ul>
+    <div class="actions">
+      <a class="button" href="https://mtandaolabs.com">Open RAMOBO</a>
+      <a class="button ghost" href="https://mtandaolabs.com/register">Register a school</a>
+      <a class="button ghost" href="https://github.com/braxton0054/RAMBO">GitHub</a>
+    </div>
     <footer>
-      Source: <a href="https://github.com/braxton0054/RAMBO">github.com/braxton0054/RAMBO</a> · <a href="https://mtandaolabs.com">mtandaolabs.com</a>
+      Official site: <a href="https://mtandaolabs.com">mtandaolabs.com</a> · Source:
+      <a href="https://github.com/braxton0054/RAMBO">braxton0054/RAMBO</a>
     </footer>
   </main>
 </body>

@@ -1,0 +1,14 @@
+{
+  "name": "ramobo",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "build": "pnpm --filter @ramobo/web build",
+    "typecheck": "pnpm --filter @ramobo/web typecheck",
+    "backend:test": "cd backend && ./mvnw -B clean verify",
+    "android:sync": "pnpm --filter @ramobo/web build && pnpm --filter @ramobo/android sync",
+    "android:build": "cd android/android && ./gradlew assembleDebug",
+    "windows:check": "pnpm --filter @ramobo/windows check"
+  }
+}

@@ -1,0 +1,310 @@
+export const APP_NAME = 'RAMOBO';
+export const APP_TAGLINE = 'Smarter Schools. Better Management.';
+export const APP_VERSION = '0.1.0';
+export const MAIN_DOMAIN = 'https://mtandaolabs.com';
+
+export type SchoolStatus =
+  | 'PENDING'
+  | 'TRIAL'
+  | 'ACTIVE'
+  | 'RESTRICTED'
+  | 'SUSPENDED'
+  | 'ARCHIVED'
+  | 'REJECTED';
+
+export interface School {
+  id: string;
+  slug: string;
+  name: string;
+  status: SchoolStatus;
+}
+
+export interface Plan {
+  code: string;
+  name: string;
+  description: string;
+  monthlyPriceKes: number;
+  quarterlyPriceKes: number;
+  annualPriceKes: number;
+}
+
+export interface ReleaseInfo {
+  platform: 'WINDOWS' | 'ANDROID' | 'WEB' | string;
+  channel: string;
+  version: string;
+  fileName: string;
+  url: string;
+  sha256: string | null;
+  sizeBytes: number | null;
+  releaseNotes: string | null;
+  available: boolean;
+  publishedAt: string;
+}
+
+export interface AppVersionInfo {
+  version: string;
+  minimumSupported: string;
+  channel: string;
+  downloads: ReleaseInfo[];
+}
+
+export interface PublicSchool {
+  slug: string;
+  name: string;
+  status: SchoolStatus;
+  county: string | null;
+  brandingColor: string | null;
+  logoUrl: string | null;
+  publicAbout: string | null;
+  createdAt: string;
+}
+
+export interface Membership {
+  schoolId: string;
+  schoolName: string;
+  schoolSlug: string;
+  schoolStatus: SchoolStatus;
+  roleCode: string;
+}
+
+export interface User {
+  userId: string;
+  email: string;
+  displayName: string;
+  platformRole: 'SUPER_ADMIN' | 'PLATFORM_SUPPORT' | null;
+  memberships: Membership[];
+}
+
+export interface LoginResponse {
+  token: string;
+  expiresAt: string;
+  user: User;
+}
+
+export interface RegistrationResult {
+  id: string;
+  slug: string;
+  name: string;
+  status: SchoolStatus;
+  message: string;
+}
+
+export interface PlatformSummary {
+  schoolsByStatus: Record<string, number>;
+  totalSchools: number;
+  pendingApprovals: number;
+  activeTrials: number;
+  activeSchools: number;
+  suspendedSchools: number;
+}
+
+export interface SchoolAdminView {
+  id: string;
+  slug: string;
+  name: string;
+  status: SchoolStatus;
+  email: string | null;
+  phone: string | null;
+  county: string | null;
+  contactPerson: string | null;
+  registrationNumber: string | null;
+  brandingColor: string | null;
+  logoUrl: string | null;
+  publicAbout: string | null;
+  trialStartedAt: string | null;
+  trialEndsAt: string | null;
+  approvedAt: string | null;
+  createdAt: string;
+  planCode: string | null;
+  subscriptionStatus: string | null;
+  currentPeriodEnd: string | null;
+}
+
+export interface SchoolMe {
+  id: string;
+  slug: string;
+  name: string;
+  status: SchoolStatus;
+  email: string | null;
+  phone: string | null;
+  county: string | null;
+  contactPerson: string | null;
+  brandingColor: string | null;
+  logoUrl: string | null;
+  publicAbout: string | null;
+  trialEndsAt: string | null;
+  planCode: string | null;
+  subscriptionStatus: string | null;
+  currentPeriodEnd: string | null;
+}
+
+export interface SchoolDashboard {
+  schoolId: string;
+  schoolName: string;
+  schoolSlug: string;
+  schoolStatus: SchoolStatus;
+  roleCode: string;
+  activeLearners: number;
+  activeTeamMembers: number;
+}
+
+export interface Learner {
+  id: string;
+  admissionNumber: string;
+  firstName: string;
+  lastName: string;
+  status: string;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RegisterSchoolInput {
+  schoolName: string;
+  slug: string;
+  contactPerson: string;
+  email: string;
+  phone: string;
+  county: string;
+  registrationNumber?: string;
+  password: string;
+  planCode: string;
+  publicAbout?: string;
+}
+
+export class ApiError extends Error {
+  status: number;
+  code: string;
+  fields?: Record<string, string>;
+
+  constructor(status: number, code: string, message: string, fields?: Record<string, string>) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+    this.fields = fields;
+  }
+}
+
+export interface ApiClientOptions {
+  baseUrl?: string;
+  fetchImpl?: typeof fetch;
+  getToken?: () => string | null;
+}
+
+interface RequestOptions {
+  method?: string;
+  body?: unknown;
+  schoolId?: string | null;
+  auth?: boolean;
+}
+
+export function createApiClient({ baseUrl = '', fetchImpl = fetch, getToken }: ApiClientOptions = {}) {
+  async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+    const headers: Record<string, string> = { Accept: 'application/json' };
+    if (options.body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+    }
+    const token = options.auth === false ? null : getToken?.() ?? null;
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+    if (options.schoolId) {
+      headers['X-School-Id'] = options.schoolId;
+    }
+    let response: Response;
+    try {
+      response = await fetchImpl(`${baseUrl}${path}`, {
+        method: options.method ?? 'GET',
+        headers,
+        body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      });
+    } catch {
+      throw new ApiError(0, 'NETWORK_ERROR', 'Cannot reach the RAMOBO server. Check your connection and try again.');
+    }
+    if (response.status === 204) {
+      return undefined as T;
+    }
+    const text = await response.text();
+    let payload: unknown = null;
+    if (text) {
+      try {
+        payload = JSON.parse(text);
+      } catch {
+        payload = null;
+      }
+    }
+    if (!response.ok) {
+      const errorPayload = (payload ?? {}) as { error?: string; message?: string; fields?: Record<string, string> };
+      throw new ApiError(
+        response.status,
+        errorPayload.error ?? `HTTP_${response.status}`,
+        errorPayload.message ?? `Request failed (${response.status})`,
+        errorPayload.fields,
+      );
+    }
+    return payload as T;
+  }
+
+  return {
+    // Public
+    getPlans: () => request<Plan[]>('/api/public/plans', { auth: false }),
+    getPublicSchool: (slug: string) => request<PublicSchool>(`/api/public/schools/${encodeURIComponent(slug)}`, { auth: false }),
+    registerSchool: (input: RegisterSchoolInput) =>
+      request<RegistrationResult>('/api/public/school-registrations', {
+        method: 'POST',
+        body: input,
+        auth: false,
+      }),
+    getVersion: () => request<AppVersionInfo>('/api/app/version', { auth: false }),
+    getReleases: () => request<ReleaseInfo[]>('/api/public/releases', { auth: false }),
+
+    // Auth
+    login: (email: string, password: string) =>
+      request<LoginResponse>('/api/auth/login', { method: 'POST', body: { email, password }, auth: false }),
+    me: () => request<User>('/api/auth/me'),
+    logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
+
+    // Platform
+    getPlatformSummary: () => request<PlatformSummary>('/api/platform/summary'),
+    getPlatformSchools: (status?: string) =>
+      request<SchoolAdminView[]>(status ? `/api/platform/schools?status=${encodeURIComponent(status)}` : '/api/platform/schools'),
+    approveSchool: (schoolId: string, planCode: string) =>
+      request<SchoolAdminView>(`/api/platform/schools/${schoolId}/approve`, { method: 'POST', body: { planCode } }),
+    rejectSchool: (schoolId: string) =>
+      request<SchoolAdminView>(`/api/platform/schools/${schoolId}/reject`, { method: 'POST' }),
+    suspendSchool: (schoolId: string) =>
+      request<SchoolAdminView>(`/api/platform/schools/${schoolId}/suspend`, { method: 'POST' }),
+    reactivateSchool: (schoolId: string) =>
+      request<SchoolAdminView>(`/api/platform/schools/${schoolId}/reactivate`, { method: 'POST' }),
+
+    // School tenant workspace
+    getSchoolMe: (schoolId?: string | null) => request<SchoolMe>('/api/school', { schoolId }),
+    getSchoolDashboard: (schoolId?: string | null) =>
+      request<SchoolDashboard>('/api/school/dashboard', { schoolId }),
+    getLearners: (schoolId?: string | null) => request<Learner[]>('/api/school/learners', { schoolId }),
+    createLearner: (input: { admissionNumber: string; firstName: string; lastName: string }, schoolId?: string | null) =>
+      request<Learner>('/api/school/learners', { method: 'POST', body: input, schoolId }),
+  };
+}
+
+export type ApiClient = ReturnType<typeof createApiClient>;
+
+export function formatKes(amount: number): string {
+  return new Intl.NumberFormat('en-KE', {
+    style: 'currency',
+    currency: 'KES',
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+export function slugifySchoolName(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60)
+    .replace(/-+$/g, '');
+}

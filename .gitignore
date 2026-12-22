@@ -30,3 +30,23 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Node / pnpm ###
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+### Environment / local secrets ###
+.env
+.env.*
+!.env.example
+
+### Mobile / desktop builds ###
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/capacitor-cordova-android-plugins/
+windows/src-tauri/target/
+windows/src-tauri/gen/
