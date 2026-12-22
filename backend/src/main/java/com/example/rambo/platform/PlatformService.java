@@ -195,6 +195,108 @@ public class PlatformService {
 		return school(schoolId);
 	}
 
+	public List<PlanAdminView> plans() {
+		return jdbcTemplate.query(
+				"""
+				select code, name, description, monthly_price_kes, quarterly_price_kes, annual_price_kes,
+				       active, sort_order
+				from plans
+				order by sort_order, code
+				""",
+				(rs, rowNum) -> mapPlan(rs));
+	}
+
+	@Transactional
+	public PlanAdminView createPlan(CreatePlanCommand command, UUID actorUserId) {
+		String code = normalizePlanCode(command.code());
+		Integer exists = jdbcTemplate.queryForObject(
+				"select count(*) from plans where code = ?",
+				Integer.class,
+				code);
+		if (exists != null && exists > 0) {
+			throw ApiException.conflict("PLAN_EXISTS", "A plan with that code already exists.");
+		}
+		validatePrices(command.monthlyPriceKes(), command.quarterlyPriceKes(), command.annualPriceKes());
+		PlanAdminView plan = jdbcTemplate.queryForObject(
+				"""
+				insert into plans (code, name, description, monthly_price_kes, quarterly_price_kes,
+				                   annual_price_kes, active, sort_order)
+				values (?, ?, ?, ?, ?, ?, ?, ?)
+				returning code, name, description, monthly_price_kes, quarterly_price_kes, annual_price_kes,
+				          active, sort_order
+				""",
+				(rs, rowNum) -> mapPlan(rs),
+				code,
+				command.name().trim(),
+				command.description().trim(),
+				command.monthlyPriceKes(),
+				command.quarterlyPriceKes(),
+				command.annualPriceKes(),
+				command.active(),
+				command.sortOrder());
+		auditLogger.log(actorUserId, null, "PLAN_CREATED", "plan", code);
+		return plan;
+	}
+
+	@Transactional
+	public PlanAdminView updatePlan(String code, UpdatePlanCommand command, UUID actorUserId) {
+		String normalized = normalizePlanCode(code);
+		validatePrices(command.monthlyPriceKes(), command.quarterlyPriceKes(), command.annualPriceKes());
+		int updated = jdbcTemplate.update(
+				"""
+				update plans
+				set name = ?, description = ?, monthly_price_kes = ?, quarterly_price_kes = ?,
+				    annual_price_kes = ?, active = ?, sort_order = ?
+				where code = ?
+				""",
+				command.name().trim(),
+				command.description().trim(),
+				command.monthlyPriceKes(),
+				command.quarterlyPriceKes(),
+				command.annualPriceKes(),
+				command.active(),
+				command.sortOrder(),
+				normalized);
+		if (updated == 0) {
+			throw ApiException.notFound("PLAN_NOT_FOUND", "Plan not found.");
+		}
+		auditLogger.log(actorUserId, null, "PLAN_UPDATED", "plan", normalized);
+		return plans().stream()
+				.filter(plan -> plan.code().equals(normalized))
+				.findFirst()
+				.orElseThrow(() -> ApiException.notFound("PLAN_NOT_FOUND", "Plan not found."));
+	}
+
+	private static String normalizePlanCode(String code) {
+		String normalized = code == null ? "" : code.trim().toUpperCase(java.util.Locale.ROOT);
+		if (!normalized.matches("^[A-Z0-9_]{2,30}$")) {
+			throw ApiException.badRequest("INVALID_PLAN_CODE",
+					"Plan code must be 2-30 characters using letters, numbers or underscores.");
+		}
+		return normalized;
+	}
+
+	private static void validatePrices(BigDecimal monthly, BigDecimal quarterly, BigDecimal annual) {
+		if (monthly == null || quarterly == null || annual == null) {
+			throw ApiException.badRequest("INVALID_PRICE", "Monthly, quarterly and annual prices are required.");
+		}
+		if (monthly.signum() < 0 || quarterly.signum() < 0 || annual.signum() < 0) {
+			throw ApiException.badRequest("INVALID_PRICE", "Plan prices cannot be negative.");
+		}
+	}
+
+	private static PlanAdminView mapPlan(ResultSet rs) throws SQLException {
+		return new PlanAdminView(
+				rs.getString("code"),
+				rs.getString("name"),
+				rs.getString("description"),
+				rs.getBigDecimal("monthly_price_kes"),
+				rs.getBigDecimal("quarterly_price_kes"),
+				rs.getBigDecimal("annual_price_kes"),
+				rs.getBoolean("active"),
+				rs.getInt("sort_order"));
+	}
+
 	private SchoolStatusRow requireSchool(UUID schoolId) {
 		List<SchoolStatusRow> schools = jdbcTemplate.query(
 				"select id, status from schools where id = ?",
@@ -261,6 +363,18 @@ public class PlatformService {
 	}
 
 	public record PlanAmounts(BigDecimal monthly, BigDecimal quarterly, BigDecimal annual) {
+	}
+
+	public record CreatePlanCommand(String code, String name, String description, BigDecimal monthlyPriceKes,
+			BigDecimal quarterlyPriceKes, BigDecimal annualPriceKes, boolean active, int sortOrder) {
+	}
+
+	public record UpdatePlanCommand(String name, String description, BigDecimal monthlyPriceKes,
+			BigDecimal quarterlyPriceKes, BigDecimal annualPriceKes, boolean active, int sortOrder) {
+	}
+
+	public record PlanAdminView(String code, String name, String description, BigDecimal monthlyPriceKes,
+			BigDecimal quarterlyPriceKes, BigDecimal annualPriceKes, boolean active, int sortOrder) {
 	}
 
 }

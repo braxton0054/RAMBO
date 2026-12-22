@@ -1,10 +1,12 @@
 package com.example.rambo;
 
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -39,6 +41,7 @@ class PlatformFlowTests {
 
 	@Test
 	void registrationApprovalAndTenantLearnerFlow() throws Exception {
+		TestPlans.ensure(jdbcTemplate);
 		String suffix = UUID.randomUUID().toString().substring(0, 8);
 		String adminEmail = "admin-" + suffix + "@example.test";
 		String schoolAdminEmail = "owner-" + suffix + "@example.test";
@@ -170,6 +173,7 @@ class PlatformFlowTests {
 
 	@Test
 	void publicPlansAndVersionMetadataAreAvailable() throws Exception {
+		TestPlans.ensure(jdbcTemplate);
 		mockMvc.perform(get("/api/public/plans"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$[*].code", hasItem("STARTER")));
@@ -199,6 +203,57 @@ class PlatformFlowTests {
 						.content("{\"planCode\":\"STARTER\"}"))
 				.andExpect(status().isForbidden())
 				.andExpect(jsonPath("$.error").value("SUPER_ADMIN_REQUIRED"));
+	}
+
+	@Test
+	void superAdminManagesSubscriptionPlans() throws Exception {
+		String suffix = UUID.randomUUID().toString().substring(0, 8);
+		String adminEmail = "plans-" + suffix + "@example.test";
+		createSuperAdmin(adminEmail, "AdminPass123!");
+		String adminToken = login(adminEmail, "AdminPass123!");
+		String code = "TERMLY_" + suffix.toUpperCase();
+
+		mockMvc.perform(post("/api/platform/plans")
+						.header("Authorization", "Bearer " + adminToken)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"code":"%s","name":"Termly","description":"A real configured plan",
+								 "monthlyPriceKes":4500,"quarterlyPriceKes":12500,"annualPriceKes":44000,
+								 "active":true,"sortOrder":9}
+								""".formatted(code)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.code").value(code))
+				.andExpect(jsonPath("$.active").value(true));
+
+		mockMvc.perform(get("/api/public/plans"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[*].code", hasItem(code)));
+
+		mockMvc.perform(post("/api/platform/plans")
+						.header("Authorization", "Bearer " + adminToken)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"code":"%s","name":"Termly duplicate","description":"duplicate",
+								 "monthlyPriceKes":1,"quarterlyPriceKes":1,"annualPriceKes":1,
+								 "active":true,"sortOrder":9}
+								""".formatted(code)))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.error").value("PLAN_EXISTS"));
+
+		mockMvc.perform(put("/api/platform/plans/" + code)
+						.header("Authorization", "Bearer " + adminToken)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"name":"Termly (retired)","description":"No longer offered",
+								 "monthlyPriceKes":4500,"quarterlyPriceKes":12500,"annualPriceKes":44000,
+								 "active":false,"sortOrder":9}
+								"""))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.active").value(false));
+
+		mockMvc.perform(get("/api/public/plans"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[*].code", not(hasItem(code))));
 	}
 
 	private void createSuperAdmin(String email, String password) {

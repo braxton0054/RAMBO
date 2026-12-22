@@ -28,6 +28,11 @@ export interface Plan {
   annualPriceKes: number;
 }
 
+export interface PlanAdmin extends Plan {
+  active: boolean;
+  sortOrder: number;
+}
+
 export interface ReleaseInfo {
   platform: 'WINDOWS' | 'ANDROID' | 'WEB' | string;
   channel: string;
@@ -380,6 +385,29 @@ export function createApiClient({ baseUrl = '', fetchImpl = fetch, getToken }: A
       request<SchoolAdminView>(`/api/platform/schools/${schoolId}/suspend`, { method: 'POST' }),
     reactivateSchool: (schoolId: string) =>
       request<SchoolAdminView>(`/api/platform/schools/${schoolId}/reactivate`, { method: 'POST' }),
+    getPlatformPlans: () => request<PlanAdmin[]>('/api/platform/plans'),
+    createPlan: (input: {
+      code: string;
+      name: string;
+      description: string;
+      monthlyPriceKes: number;
+      quarterlyPriceKes: number;
+      annualPriceKes: number;
+      active: boolean;
+      sortOrder: number;
+    }) => request<PlanAdmin>('/api/platform/plans', { method: 'POST', body: input }),
+    updatePlan: (
+      code: string,
+      input: {
+        name: string;
+        description: string;
+        monthlyPriceKes: number;
+        quarterlyPriceKes: number;
+        annualPriceKes: number;
+        active: boolean;
+        sortOrder: number;
+      },
+    ) => request<PlanAdmin>(`/api/platform/plans/${encodeURIComponent(code)}`, { method: 'PUT', body: input }),
 
     // School tenant workspace
     getSchoolMe: (schoolId?: string | null) => request<SchoolMe>('/api/school', { schoolId }),

@@ -39,6 +39,7 @@ class AssessmentsFlowTests {
 
 	@Test
 	void assessmentWorkflowLocksResultsAfterApproval() throws Exception {
+		TestPlans.ensure(jdbcTemplate);
 		String suffix = UUID.randomUUID().toString().substring(0, 8);
 		Setup setup = setupSchool(suffix);
 
@@ -123,6 +124,7 @@ class AssessmentsFlowTests {
 
 	@Test
 	void teacherCanRecordButNotApprove() throws Exception {
+		TestPlans.ensure(jdbcTemplate);
 		String suffix = UUID.randomUUID().toString().substring(0, 8);
 		Setup setup = setupSchool(suffix);
 		String termId = postJson(setup.schoolToken(), setup.schoolId(), "/api/school/academic-years",

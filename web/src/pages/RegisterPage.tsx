@@ -15,7 +15,8 @@ export default function RegisterPage() {
   const [county, setCounty] = useState('');
   const [registrationNumber, setRegistrationNumber] = useState('');
   const [password, setPassword] = useState('');
-  const [planCode, setPlanCode] = useState(params.get('plan') ?? 'STANDARD');
+  const [planCode, setPlanCode] = useState(params.get('plan') ?? '');
+  const [plansLoaded, setPlansLoaded] = useState(false);
   const [publicAbout, setPublicAbout] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,7 +32,8 @@ export default function RegisterPage() {
           setPlanCode(loaded[0].code);
         }
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => setPlansLoaded(true));
   }, []);
 
   function handleSchoolName(value: string) {
@@ -108,6 +110,12 @@ export default function RegisterPage() {
         registration before the three-month trial begins on <strong>mtandaolabs.com</strong>.
       </p>
       {error && <div className="alert error">{error}</div>}
+      {plansLoaded && plans.length === 0 && (
+        <div className="alert error">
+          School registration is not open yet: the platform administrator has not published
+          subscription plans. Please check back later.
+        </div>
+      )}
       <form className="form-grid" onSubmit={handleSubmit} noValidate>
         <label className="field span-2">
           <span>School name</span>
@@ -194,7 +202,7 @@ export default function RegisterPage() {
         <label className="field">
           <span>Subscription plan</span>
           <select value={planCode} onChange={(event) => setPlanCode(event.target.value)} required>
-            {plans.length === 0 && <option value="STANDARD">Standard</option>}
+            {plans.length === 0 && <option value="">No plans available yet</option>}
             {plans.map((plan) => (
               <option key={plan.code} value={plan.code}>
                 {plan.name}
@@ -228,7 +236,7 @@ export default function RegisterPage() {
           />
         </label>
         <div className="form-actions span-2">
-          <button className="button primary" type="submit" disabled={submitting}>
+          <button className="button primary" type="submit" disabled={submitting || plans.length === 0}>
             {submitting ? 'Submitting…' : 'Submit school registration'}
           </button>
           <Link className="button ghost" to="/login">

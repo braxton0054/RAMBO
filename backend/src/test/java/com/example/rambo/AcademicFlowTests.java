@@ -39,6 +39,7 @@ class AcademicFlowTests {
 
 	@Test
 	void academicStructureAndGuardianFlow() throws Exception {
+		TestPlans.ensure(jdbcTemplate);
 		String suffix = UUID.randomUUID().toString().substring(0, 8);
 		String adminEmail = "platform-" + suffix + "@example.test";
 		String schoolEmail = "school-" + suffix + "@example.test";
@@ -185,6 +186,7 @@ class AcademicFlowTests {
 
 	@Test
 	void academicEndpointsEnforceMembershipAndRoles() throws Exception {
+		TestPlans.ensure(jdbcTemplate);
 		String suffix = UUID.randomUUID().toString().substring(0, 8);
 		String schoolEmail = "school-" + suffix + "@example.test";
 		String schoolPassword = "SchoolPass123!";
