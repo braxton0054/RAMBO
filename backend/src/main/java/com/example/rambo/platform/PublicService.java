@@ -176,7 +176,10 @@ public class PublicService {
 
 	public AppVersionView versionInfo() {
 		List<ReleaseView> releases = releases();
-		return new AppVersionView(appVersion, appVersion, "STABLE", releases);
+		String latestVersion = jdbcTemplate.query(
+				"select version from app_releases order by published_at desc limit 1",
+				(rs, rowNum) -> rs.getString("version")).stream().findFirst().orElse(appVersion);
+		return new AppVersionView(latestVersion, appVersion, "STABLE", releases);
 	}
 
 	public List<ReleaseView> releases() {
