@@ -1,35 +1,13 @@
 import { useEffect, useState } from 'react';
 import {
-  APP_NAME,
   APP_TAGLINE,
   MAIN_DOMAIN,
-  formatKes,
   type AppVersionInfo,
-  type Plan,
   type ReleaseInfo,
   type User,
 } from '@ramobo/shared';
 import { api } from '../api';
 import { Link } from '../router';
-
-const features = [
-  {
-    title: 'School setup & admissions',
-    body: 'Academic years, classes, streams, CBC learning areas, learners, guardians and staff assignments in one place.',
-  },
-  {
-    title: 'Fees & payments',
-    body: 'Fee structures, an append-only ledger, bursar reconciliation, receipts and school-owned M-Pesa and PayPal accounts.',
-  },
-  {
-    title: 'CBC academics',
-    body: 'Attendance, assessments, EE/ME/AE/BE rubrics, class-teacher submission, approval and published report cards.',
-  },
-  {
-    title: 'Built for every screen',
-    body: 'Web administration, Windows desktop and Android apps share one secure backend and sync automatically in the background.',
-  },
-];
 
 const fallbackDownloads: ReleaseInfo[] = [
   {
@@ -80,11 +58,9 @@ function platformIcon(platform: string) {
 }
 
 export default function HomePage({ session }: { session: User | null }) {
-  const [plans, setPlans] = useState<Plan[]>([]);
   const [versionInfo, setVersionInfo] = useState<AppVersionInfo | null>(null);
 
   useEffect(() => {
-    api.getPlans().then(setPlans).catch(() => undefined);
     api.getVersion().then(setVersionInfo).catch(() => undefined);
   }, []);
 
@@ -95,22 +71,23 @@ export default function HomePage({ session }: { session: User | null }) {
   return (
     <>
       <section className="hero">
-        <div className="eyebrow">CBC School Management SaaS · Kenya</div>
+        <img className="hero-logo" src="/ramobo-logo.svg" alt="RAMOBO logo" width={88} height={88} />
+        <div className="eyebrow">CBC School Management · Kenya</div>
         <h1>
-          One secure workspace for every school, <span>without limits.</span>
+          One workspace for your <span>whole school.</span>
         </h1>
         <p>
-          {APP_NAME} brings admissions, academics, fees and parent communication into one
-          multi-tenant platform built for private schools in Kenya. No fixed learner limits.
-          No school subdomains. One trusted main domain.
+          Admissions, CBC academics, fees and parent communication in one multi-tenant platform
+          for private schools in Kenya. One main domain, <code>mtandaolabs.com</code> — no school
+          subdomains.
         </p>
         <div className="hero-actions">
-          <Link className="button primary" to={session ? (session.platformRole ? '/platform' : '/app') : '/register'}>
+          <Link
+            className="button primary"
+            to={session ? (session.platformRole ? '/platform' : '/app') : '/register'}
+          >
             {session ? 'Open your workspace' : 'Register your school'}
           </Link>
-          <a className="button ghost" href="#downloads">
-            Download the apps
-          </a>
           {!session && (
             <Link className="button ghost" to="/login">
               Sign in
@@ -118,7 +95,7 @@ export default function HomePage({ session }: { session: User | null }) {
           )}
         </div>
         <p className="build-note">
-          {APP_TAGLINE} · Main domain <code>{MAIN_DOMAIN.replace('https://', '')}</code>
+          {APP_TAGLINE} · {MAIN_DOMAIN.replace('https://', '')}
           {versionInfo ? ` · Platform v${versionInfo.version}` : ''}
         </p>
       </section>
@@ -159,60 +136,9 @@ export default function HomePage({ session }: { session: User | null }) {
           ))}
         </div>
         <p className="fine-print">
-          Signed Windows (.exe) and Android (.apk) artifacts are attached to the latest release by
-          the release pipeline. Background auto-sync and signed background updates are built into
-          all three clients; web updates apply automatically through the service worker.
+          Downloads are also verified against the published SHA-256 checksums. Web updates apply
+          automatically through the service worker.
         </p>
-      </section>
-
-      {plans.length > 0 && (
-        <section id="plans" className="section">
-          <div className="section-heading">
-            <div>
-              <div className="eyebrow">Simple school pricing</div>
-              <h2>Three-month free trial on every plan</h2>
-            </div>
-            <p>
-              Every approved school starts with a three-month trial. Choose monthly, quarterly or
-              annual billing in KES. Optional modules are priced separately.
-            </p>
-          </div>
-          <div className="pricing-grid">
-            {plans.map((plan) => (
-              <article className="pricing-card" key={plan.code}>
-                <div className="eyebrow">{plan.name}</div>
-                <div className="price">
-                  {formatKes(plan.monthlyPriceKes)}
-                  <span>/ month</span>
-                </div>
-                <p className="price-alt">
-                  {formatKes(plan.quarterlyPriceKes)} quarterly · {formatKes(plan.annualPriceKes)} annually
-                </p>
-                <p className="plan-description">{plan.description}</p>
-                <Link className="button ghost" to={`/register?plan=${plan.code}`}>
-                  Start with {plan.name}
-                </Link>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section id="features" className="section">
-        <div className="section-heading">
-          <div>
-            <div className="eyebrow">Platform</div>
-            <h2>Everything a growing school needs</h2>
-          </div>
-        </div>
-        <div className="feature-grid">
-          {features.map((feature) => (
-            <article className="feature-card" key={feature.title}>
-              <h3>{feature.title}</h3>
-              <p>{feature.body}</p>
-            </article>
-          ))}
-        </div>
       </section>
     </>
   );

@@ -80,7 +80,7 @@ export default function App() {
     <div className="page">
       <header className="site-header">
         <Link className="brand" to="/">
-          <span className="brand-mark">R</span>
+          <img className="brand-logo" src="/ramobo-logo.svg" alt="RAMOBO logo" width={40} height={40} />
           <div>
             <strong>{APP_NAME}</strong>
             <span>{APP_TAGLINE}</span>
