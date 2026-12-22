@@ -1067,3 +1067,130 @@ nav a:hover,
   color: var(--teal-deep);
   font-size: 1.15rem;
 }
+
+/* Report card */
+.report-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-top: 6px solid var(--teal);
+  border-radius: 16px;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.report-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.25rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1.25rem;
+}
+
+.report-head h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.4rem;
+}
+
+.report-title {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.report-title .eyebrow {
+  margin-bottom: 0.25rem;
+}
+
+.report-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.25rem;
+}
+
+.report-area {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+}
+
+.report-area h3 {
+  margin: 0;
+  font-size: 1rem;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text);
+}
+
+.report-area .data-table td {
+  padding: 0.45rem 0.35rem;
+}
+
+.report-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1.25rem;
+}
+
+.report-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.report-summary strong {
+  font-size: 1.15rem;
+  color: var(--teal-deep);
+}
+
+.report-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1.1rem;
+}
+
+.signature {
+  display: flex;
+  gap: 2rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.signature span {
+  border-top: 1px solid #9fb6b3;
+  padding-top: 0.35rem;
+  min-width: 130px;
+}
+
+.level-ee { background: #e3f4ea; color: #05603a; }
+.level-me { background: #e4f3f2; color: #075e63; }
+.level-ae { background: #fff4e5; color: #93370d; }
+.level-be { background: #fdeceb; color: #b42318; }
+
+@media print {
+  .site-header,
+  .site-footer,
+  .no-print {
+    display: none !important;
+  }
+
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .report-card {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+}

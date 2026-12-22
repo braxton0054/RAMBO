@@ -359,6 +359,50 @@ export interface AttendanceDay {
   entries: AttendanceEntry[];
 }
 
+export interface ReportAssessmentLine {
+  learningAreaId: string;
+  learningAreaName: string;
+  assessmentName: string;
+  score: number | null;
+  maxScore: number | null;
+  level: CbcLevel | null;
+}
+
+export interface ReportArea {
+  learningAreaId: string;
+  learningAreaName: string;
+  averagePercent: number;
+  level: CbcLevel | null;
+  assessments: ReportAssessmentLine[];
+}
+
+export interface ReportAttendance {
+  daysRecorded: number;
+  present: number;
+  absent: number;
+  excused: number;
+}
+
+export interface ReportCard {
+  learnerId: string;
+  learnerName: string;
+  admissionNumber: string;
+  schoolName: string;
+  schoolLogoUrl: string | null;
+  brandingColor: string | null;
+  termName: string;
+  academicYearName: string;
+  termStartsOn: string;
+  termEndsOn: string;
+  learningAreaCount: number;
+  areas: ReportArea[];
+  overallPercent: number;
+  overallLevel: CbcLevel | null;
+  attendance: ReportAttendance;
+  feesBalance: number;
+  generatedAt: string;
+}
+
 export interface RegisterSchoolInput {
   schoolName: string;
   slug: string;
@@ -623,6 +667,13 @@ export function createApiClient({ baseUrl = '', fetchImpl = fetch, getToken }: A
         body: { date, entries },
         schoolId,
       }),
+
+    // Report cards
+    getReportCard: (learnerId: string, termId: string, schoolId?: string | null) =>
+      request<ReportCard>(
+        `/api/school/learners/${learnerId}/report-card?termId=${encodeURIComponent(termId)}`,
+        { schoolId },
+      ),
   };
 }
 

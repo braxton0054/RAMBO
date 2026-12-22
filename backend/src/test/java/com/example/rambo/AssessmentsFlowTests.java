@@ -120,6 +120,21 @@ class AssessmentsFlowTests {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.assessment.status").value("PUBLISHED"))
 				.andExpect(jsonPath("$.results", hasSize(1)));
+
+		// The published result feeds the term report card.
+		mockMvc.perform(get("/api/school/learners/" + learnerId + "/report-card?termId=" + termId)
+						.header("Authorization", "Bearer " + setup.schoolToken())
+						.header("X-School-Id", setup.schoolId()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.learnerName").value("Zawadi Otieno"))
+				.andExpect(jsonPath("$.learningAreaCount").value(1))
+				.andExpect(jsonPath("$.areas[0].learningAreaName").value("English"))
+				.andExpect(jsonPath("$.areas[0].averagePercent").value(84.0))
+				.andExpect(jsonPath("$.areas[0].level").value("EE"))
+				.andExpect(jsonPath("$.overallPercent").value(84.0))
+				.andExpect(jsonPath("$.overallLevel").value("EE"))
+				.andExpect(jsonPath("$.attendance.daysRecorded").value(0))
+				.andExpect(jsonPath("$.feesBalance").value(0));
 	}
 
 	@Test
