@@ -63,6 +63,10 @@ sudo -u postgres createdb -O ramobo ramobo_test
   reject, suspend and reactivate. Only `SUPER_ADMIN` can mutate; `PLATFORM_SUPPORT` is read-only.
 - School workspace APIs: school profile, dashboard, learner register and learner creation,
   protected by active school membership and tenant RLS.
+- CBC academic structure APIs: academic years and terms, classes and streams, learning areas,
+  all tenant-scoped and restricted to school administrators for writes.
+- Guardian APIs: guardian directory, guardian creation and learner-guardian links with
+  relationship, primary-guardian and pickup permissions.
 - First super admin is bootstrapped from `BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD`
   environment variables; no credentials are stored in the repository.
 
@@ -75,8 +79,9 @@ pnpm --filter @ramobo/web dev       # http://localhost:5173 with /api proxy to :
 ```
 
 Implemented views: marketing homepage with pricing and download center, school registration,
-central sign in, platform console, school workspace with learner register, and public school
-pages at `/schools/<slug>`. A service worker (`web/public/sw.js`) keeps the shell fresh.
+central sign in, platform console, school workspace with learner register, CBC academics
+(years, terms, classes, streams, learning areas), guardians, and public school pages at
+`/schools/<slug>`. A service worker (`web/public/sw.js`) keeps the shell fresh.
 
 ## Android app
 
