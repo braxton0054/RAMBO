@@ -18,6 +18,14 @@ interface Props {
   onSignOut: () => Promise<void>;
 }
 
+type View = 'overview' | 'schools' | 'plans';
+
+const VIEW_TITLES: Record<View, { title: string; subtitle: string }> = {
+  overview: { title: 'Overview', subtitle: 'A snapshot of schools, trials and subscriptions.' },
+  schools: { title: 'Schools', subtitle: 'Approve registrations and manage school access.' },
+  plans: { title: 'Plans & pricing', subtitle: 'The subscription plans schools can choose from.' },
+};
+
 const FILTERS = [
   { code: 'PENDING', label: 'Pending approvals' },
   { code: '', label: 'All schools' },
@@ -26,12 +34,19 @@ const FILTERS = [
   { code: 'SUSPENDED', label: 'Suspended' },
 ];
 
+const STATUS_ORDER = ['PENDING', 'TRIAL', 'ACTIVE', 'RESTRICTED', 'SUSPENDED', 'ARCHIVED', 'REJECTED'];
+
 function formatDate(value: string | null) {
   if (!value) return '—';
   return new Date(value).toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+function statusLabel(status: string) {
+  return status.charAt(0) + status.slice(1).toLowerCase();
+}
+
 export default function PlatformPage({ session, authReady, onSignOut }: Props) {
+  const [view, setView] = useState<View>('overview');
   const [filter, setFilter] = useState('PENDING');
   const [summary, setSummary] = useState<PlatformSummary | null>(null);
   const [schools, setSchools] = useState<SchoolAdminView[]>([]);
@@ -115,8 +130,6 @@ export default function PlatformPage({ session, authReady, onSignOut }: Props) {
       setBusyId(null);
     }
   }
-
-  const activePlans = plans.filter((plan) => plan.active);
 
   function resetPlanForm() {
     setEditingPlan(null);
@@ -208,321 +221,438 @@ export default function PlatformPage({ session, authReady, onSignOut }: Props) {
     );
   }
 
+  const activePlans = plans.filter((plan) => plan.active);
+  const canManage = canManagePlatform(session.platformRole);
+  const statusCounts = summary?.schoolsByStatus ?? {};
+  const maxStatusCount = Math.max(1, ...STATUS_ORDER.map((status) => statusCounts[status] ?? 0));
+  const pending = summary?.pendingApprovals ?? 0;
+  const firstName = session.displayName.split(' ')[0];
+
   return (
-    <section className="workspace">
-      <div className="workspace-head">
-        <div>
-          <div className="eyebrow">Platform console</div>
-          <h1>Schools & subscriptions</h1>
-          <p className="lead">
-            Approved schools get a three-month trial on the single main domain. There are no school
-            subdomains to provision.
-          </p>
+    <div className="console-layout">
+      <aside className="console-sidebar">
+        <Link className="sidebar-brand" to="/">
+          <img src="/ramobo-logo.svg" alt="RAMOBO logo" width={34} height={34} />
+          <div>
+            <strong>RAMOBO</strong>
+            <span>Platform</span>
+          </div>
+        </Link>
+        <nav className="sidebar-nav" aria-label="Platform">
+          {(['overview', 'schools', 'plans'] as View[]).map((item) => (
+            <button
+              key={item}
+              type="button"
+              className={view === item ? 'active' : ''}
+              onClick={() => setView(item)}
+            >
+              {VIEW_TITLES[item].title}
+              {item === 'schools' && pending > 0 && <span className="nav-badge">{pending}</span>}
+            </button>
+          ))}
+        </nav>
+        <div className="sidebar-foot">
+          <div>
+            <strong>{session.displayName}</strong>
+            <span>{PLATFORM_ROLE_LABELS[session.platformRole] ?? session.platformRole}</span>
+          </div>
+          <button
+            className="button ghost small"
+            type="button"
+            onClick={() => {
+              void onSignOut();
+            }}
+          >
+            Sign out
+          </button>
         </div>
-        <div className="workspace-user">
-          <span>
-            {session.displayName} · {PLATFORM_ROLE_LABELS[session.platformRole] ?? session.platformRole}
-          </span>
+      </aside>
+
+      <div className="console-main">
+        <header className="console-topbar">
+          <div>
+            <h1>{VIEW_TITLES[view].title}</h1>
+            <p className="sub">{VIEW_TITLES[view].subtitle}</p>
+          </div>
           <div className="inline-actions">
             <button className="button ghost small" type="button" onClick={() => void load()}>
               Refresh
             </button>
-            <button
-              className="button ghost small"
-              type="button"
-              onClick={() => {
-                void onSignOut();
-              }}
-            >
-              Sign out
-            </button>
+            <Link className="button ghost small" to="/">
+              View site
+            </Link>
           </div>
-        </div>
-      </div>
+        </header>
 
-      {summary && (
-        <div className="stat-grid">
-          <article className="stat-card">
-            <span>Total schools</span>
-            <strong>{summary.totalSchools}</strong>
-          </article>
-          <article className="stat-card accent">
-            <span>Pending approvals</span>
-            <strong>{summary.pendingApprovals}</strong>
-          </article>
-          <article className="stat-card">
-            <span>Active trials</span>
-            <strong>{summary.activeTrials}</strong>
-          </article>
-          <article className="stat-card">
-            <span>Active schools</span>
-            <strong>{summary.activeSchools}</strong>
-          </article>
-          <article className="stat-card">
-            <span>Suspended</span>
-            <strong>{summary.suspendedSchools}</strong>
-          </article>
-        </div>
-      )}
+        {error && <div className="alert error">{error}</div>}
+        {success && <div className="alert success">{success}</div>}
 
-      <div className="toolbar">
-        {FILTERS.map((item) => (
-          <button
-            key={item.code || 'ALL'}
-            type="button"
-            className={`pill ${filter === item.code ? 'active' : ''}`}
-            onClick={() => setFilter(item.code)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-
-      {error && <div className="alert error">{error}</div>}
-      {success && <div className="alert success">{success}</div>}
-
-      <div className="table-wrap">
-        {loading ? (
-          <p className="muted">Loading schools…</p>
-        ) : schools.length === 0 ? (
-          <p className="muted">No schools match this filter.</p>
-        ) : (
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>School</th>
-                <th>Contact</th>
-                <th>Status</th>
-                <th>Plan</th>
-                <th>Key dates</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {schools.map((school) => {
-                const selectedPlan = planChoice[school.id] ?? activePlans[0]?.code ?? '';
-                const busy = busyId === school.id;
-                return (
-                  <tr key={school.id}>
-                    <td>
-                      <strong>{school.name}</strong>
-                      <div className="sub">
-                        /schools/{school.slug}
-                        {school.registrationNumber ? ` · ${school.registrationNumber}` : ''}
-                      </div>
-                    </td>
-                    <td>
-                      <div>{school.contactPerson}</div>
-                      <div className="sub">{school.email}</div>
-                      <div className="sub">
-                        {school.phone} · {school.county}
-                      </div>
-                    </td>
-                    <td>
-                      <span className={`badge status-${school.status.toLowerCase()}`}>{school.status}</span>
-                    </td>
-                    <td>
-                      {school.planCode ? (
-                        <>
-                          <div>{school.planCode}</div>
-                          <div className="sub">{school.subscriptionStatus}</div>
-                        </>
-                      ) : (
-                        <span className="sub">Not assigned</span>
-                      )}
-                    </td>
-                    <td>
-                      <div className="sub">Registered {formatDate(school.createdAt)}</div>
-                      {school.status === 'PENDING' && school.planCode == null && (
-                        <div className="sub">Trial starts on approval</div>
-                      )}
-                      {school.trialEndsAt && <div className="sub">Trial ends {formatDate(school.trialEndsAt)}</div>}
-                      {school.currentPeriodEnd && school.status !== 'PENDING' && (
-                        <div className="sub">Period ends {formatDate(school.currentPeriodEnd)}</div>
-                      )}
-                    </td>
-                    <td>
-                      {school.status === 'PENDING' && canManagePlatform(session.platformRole) && (
-                        <div className="row-actions">
-                          <select
-                            value={selectedPlan}
-                            onChange={(event) =>
-                              setPlanChoice((current) => ({ ...current, [school.id]: event.target.value }))
-                            }
-                            aria-label={`Plan for ${school.name}`}
-                          >
-                            {activePlans.map((plan) => (
-                              <option key={plan.code} value={plan.code}>
-                                {plan.name} · {formatKes(plan.monthlyPriceKes)}/mo
-                              </option>
-                            ))}
-                          </select>
-                          <button
-                            className="button primary small"
-                            type="button"
-                            disabled={busy || !selectedPlan}
-                            onClick={() => void runAction(school, 'approve')}
-                          >
-                            {busy ? 'Working…' : 'Approve'}
-                          </button>
-                          <button
-                            className="button ghost small danger"
-                            type="button"
-                            disabled={busy}
-                            onClick={() => void runAction(school, 'reject')}
-                          >
-                            Reject
-                          </button>
-                        </div>
-                      )}
-                      {school.status !== 'PENDING' && canManagePlatform(session.platformRole) && (
-                        <div className="row-actions">
-                          {['TRIAL', 'ACTIVE', 'RESTRICTED'].includes(school.status) && (
-                            <button
-                              className="button ghost small danger"
-                              type="button"
-                              disabled={busy}
-                              onClick={() => void runAction(school, 'suspend')}
-                            >
-                              Suspend
-                            </button>
-                          )}
-                          {['SUSPENDED', 'RESTRICTED'].includes(school.status) && (
-                            <button
-                              className="button primary small"
-                              type="button"
-                              disabled={busy}
-                              onClick={() => void runAction(school, 'reactivate')}
-                            >
-                              Reactivate
-                            </button>
-                          )}
-                        </div>
-                      )}
-                      {!canManagePlatform(session.platformRole) && <span className="sub">Read only</span>}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        )}
-      </div>
-
-      <div className="panel inset plans-panel">
-        <div className="eyebrow">Subscription plans</div>
-        <h2>Plans &amp; pricing</h2>
-        {plans.length === 0 ? (
-          <p className="muted">No plans configured. Create the first plan before approving schools.</p>
-        ) : (
-          <div className="table-wrap compact">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Code</th>
-                  <th>Name</th>
-                  <th>Monthly</th>
-                  <th>Quarterly</th>
-                  <th>Annual</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {plans.map((plan) => (
-                  <tr key={plan.code}>
-                    <td>
-                      <strong>{plan.code}</strong>
-                      <div className="sub">{plan.description}</div>
-                    </td>
-                    <td>{plan.name}</td>
-                    <td>{formatKes(plan.monthlyPriceKes)}</td>
-                    <td>{formatKes(plan.quarterlyPriceKes)}</td>
-                    <td>{formatKes(plan.annualPriceKes)}</td>
-                    <td>
-                      <span className={`badge ${plan.active ? 'status-active' : 'status-archived'}`}>
-                        {plan.active ? 'ACTIVE' : 'INACTIVE'}
-                      </span>
-                    </td>
-                    <td>
-                      {canManagePlatform(session.platformRole) && (
-                        <button className="button ghost small" type="button" onClick={() => editPlan(plan)}>
-                          Edit
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-        {canManagePlatform(session.platformRole) && (
-          <form className="stack-form" onSubmit={submitPlan}>
-            <h3>{editingPlan ? `Edit ${editingPlan.code}` : 'New plan'}</h3>
-            <div className="two-col">
-              <label className="field">
-                <span>Code</span>
-                <input
-                  value={planCode}
-                  onChange={(event) => setPlanCode(event.target.value.toUpperCase())}
-                  placeholder="STANDARD"
-                  required
-                  maxLength={30}
-                  disabled={editingPlan !== null}
-                />
-              </label>
-              <label className="field">
-                <span>Name</span>
-                <input value={planName} onChange={(event) => setPlanName(event.target.value)} required maxLength={80} />
-              </label>
-            </div>
-            <label className="field">
-              <span>Description</span>
-              <textarea
-                value={planDescription}
-                onChange={(event) => setPlanDescription(event.target.value)}
-                rows={2}
-                required
-                maxLength={500}
-              />
-            </label>
-            <div className="two-col">
-              <label className="field">
-                <span>Monthly (KES)</span>
-                <input type="number" min={0} step="0.01" value={planMonthly} onChange={(event) => setPlanMonthly(event.target.value)} required />
-              </label>
-              <label className="field">
-                <span>Quarterly (KES)</span>
-                <input type="number" min={0} step="0.01" value={planQuarterly} onChange={(event) => setPlanQuarterly(event.target.value)} required />
-              </label>
-              <label className="field">
-                <span>Annual (KES)</span>
-                <input type="number" min={0} step="0.01" value={planAnnual} onChange={(event) => setPlanAnnual(event.target.value)} required />
-              </label>
-              <label className="field">
-                <span>Sort order</span>
-                <input type="number" min={0} value={planSort} onChange={(event) => setPlanSort(Number(event.target.value))} />
-              </label>
-            </div>
-            <label className="checkbox">
-              <input type="checkbox" checked={planActive} onChange={(event) => setPlanActive(event.target.checked)} />
-              Active (visible to schools)
-            </label>
-            <div className="inline-actions">
-              <button className="button primary small" type="submit" disabled={planBusy}>
-                {planBusy ? 'Saving…' : editingPlan ? 'Save plan' : 'Create plan'}
-              </button>
-              {editingPlan && (
-                <button className="button ghost small" type="button" onClick={resetPlanForm}>
-                  Cancel
+        {view === 'overview' && (
+          <>
+            <section className="welcome-card">
+              <div>
+                <div className="eyebrow">Platform overview</div>
+                <h2>Welcome back, {firstName}</h2>
+                <p className="sub">
+                  {pending > 0
+                    ? `${pending} school registration${pending === 1 ? '' : 's'} waiting for your approval.`
+                    : 'No pending registrations right now.'}
+                </p>
+              </div>
+              <div className="hero-actions">
+                <button className="button primary small" type="button" onClick={() => setView('schools')}>
+                  Review schools
                 </button>
+                <button className="button ghost small" type="button" onClick={() => setView('plans')}>
+                  Manage plans
+                </button>
+              </div>
+            </section>
+
+            <div className="stat-grid">
+              <article className="stat-card">
+                <span>Total schools</span>
+                <strong>{summary?.totalSchools ?? 0}</strong>
+              </article>
+              <article className="stat-card accent">
+                <span>Pending approvals</span>
+                <strong>{pending}</strong>
+              </article>
+              <article className="stat-card">
+                <span>Active trials</span>
+                <strong>{summary?.activeTrials ?? 0}</strong>
+              </article>
+              <article className="stat-card">
+                <span>Active schools</span>
+                <strong>{summary?.activeSchools ?? 0}</strong>
+              </article>
+              <article className="stat-card">
+                <span>Suspended</span>
+                <strong>{summary?.suspendedSchools ?? 0}</strong>
+              </article>
+              <article className="stat-card">
+                <span>Active plans</span>
+                <strong>{activePlans.length}</strong>
+              </article>
+            </div>
+
+            <div className="split-grid">
+              <div className="panel inset">
+                <div className="eyebrow">Distribution</div>
+                <h2>Schools by status</h2>
+                {summary && summary.totalSchools === 0 ? (
+                  <p className="muted">No schools registered yet.</p>
+                ) : (
+                  <ul className="bar-chart">
+                    {STATUS_ORDER.map((status) => {
+                      const count = statusCounts[status] ?? 0;
+                      return (
+                        <li key={status}>
+                          <span className={`bar-label status-dot-${status.toLowerCase()}`}>{statusLabel(status)}</span>
+                          <div className="bar-track">
+                            <div
+                              className={`bar-fill status-fill-${status.toLowerCase()}`}
+                              style={{ width: `${Math.max(2, (count / maxStatusCount) * 100)}%` }}
+                            />
+                          </div>
+                          <strong>{count}</strong>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+
+              <div className="panel inset">
+                <div className="eyebrow">Latest</div>
+                <h2>Recent registrations</h2>
+                {schools.length === 0 ? (
+                  <p className="muted">Nothing here yet.</p>
+                ) : (
+                  <ul className="activity-list">
+                    {schools.slice(0, 6).map((school) => (
+                      <li key={school.id}>
+                        <div>
+                          <strong>{school.name}</strong>
+                          <div className="sub">
+                            {school.county ?? 'Kenya'} · registered {formatDate(school.createdAt)}
+                          </div>
+                        </div>
+                        <span className={`badge status-${school.status.toLowerCase()}`}>{school.status}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+
+        {view === 'schools' && (
+          <>
+            <div className="toolbar">
+              {FILTERS.map((item) => (
+                <button
+                  key={item.code || 'ALL'}
+                  type="button"
+                  className={`pill ${filter === item.code ? 'active' : ''}`}
+                  onClick={() => setFilter(item.code)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="table-wrap">
+              {loading ? (
+                <p className="muted">Loading schools…</p>
+              ) : schools.length === 0 ? (
+                <p className="muted">No schools match this filter.</p>
+              ) : (
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>School</th>
+                      <th>Contact</th>
+                      <th>Status</th>
+                      <th>Plan</th>
+                      <th>Key dates</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {schools.map((school) => {
+                      const selectedPlan = planChoice[school.id] ?? activePlans[0]?.code ?? '';
+                      const busy = busyId === school.id;
+                      return (
+                        <tr key={school.id}>
+                          <td>
+                            <strong>{school.name}</strong>
+                            <div className="sub">
+                              /schools/{school.slug}
+                              {school.registrationNumber ? ` · ${school.registrationNumber}` : ''}
+                            </div>
+                          </td>
+                          <td>
+                            <div>{school.contactPerson}</div>
+                            <div className="sub">{school.email}</div>
+                            <div className="sub">
+                              {school.phone} · {school.county}
+                            </div>
+                          </td>
+                          <td>
+                            <span className={`badge status-${school.status.toLowerCase()}`}>{school.status}</span>
+                          </td>
+                          <td>
+                            {school.planCode ? (
+                              <>
+                                <div>{school.planCode}</div>
+                                <div className="sub">{school.subscriptionStatus}</div>
+                              </>
+                            ) : (
+                              <span className="sub">Not assigned</span>
+                            )}
+                          </td>
+                          <td>
+                            <div className="sub">Registered {formatDate(school.createdAt)}</div>
+                            {school.trialEndsAt && <div className="sub">Trial ends {formatDate(school.trialEndsAt)}</div>}
+                            {school.currentPeriodEnd && school.status !== 'PENDING' && (
+                              <div className="sub">Period ends {formatDate(school.currentPeriodEnd)}</div>
+                            )}
+                          </td>
+                          <td>
+                            {school.status === 'PENDING' && canManage && (
+                              <div className="row-actions">
+                                {activePlans.length > 0 ? (
+                                  <select
+                                    value={selectedPlan}
+                                    onChange={(event) =>
+                                      setPlanChoice((current) => ({ ...current, [school.id]: event.target.value }))
+                                    }
+                                    aria-label={`Plan for ${school.name}`}
+                                  >
+                                    {activePlans.map((plan) => (
+                                      <option key={plan.code} value={plan.code}>
+                                        {plan.name} · {formatKes(plan.monthlyPriceKes)}/mo
+                                      </option>
+                                    ))}
+                                  </select>
+                                ) : (
+                                  <span className="sub">Create a plan first</span>
+                                )}
+                                <button
+                                  className="button primary small"
+                                  type="button"
+                                  disabled={busy || !selectedPlan}
+                                  onClick={() => void runAction(school, 'approve')}
+                                >
+                                  {busy ? 'Working…' : 'Approve'}
+                                </button>
+                                <button
+                                  className="button ghost small danger"
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => void runAction(school, 'reject')}
+                                >
+                                  Reject
+                                </button>
+                              </div>
+                            )}
+                            {school.status !== 'PENDING' && canManage && (
+                              <div className="row-actions">
+                                {['TRIAL', 'ACTIVE', 'RESTRICTED'].includes(school.status) && (
+                                  <button
+                                    className="button ghost small danger"
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => void runAction(school, 'suspend')}
+                                  >
+                                    Suspend
+                                  </button>
+                                )}
+                                {['SUSPENDED', 'RESTRICTED'].includes(school.status) && (
+                                  <button
+                                    className="button primary small"
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => void runAction(school, 'reactivate')}
+                                  >
+                                    Reactivate
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                            {!canManage && <span className="sub">Read only</span>}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               )}
             </div>
-          </form>
+          </>
+        )}
+
+        {view === 'plans' && (
+          <>
+            <div className="panel inset">
+              <div className="eyebrow">Subscription plans</div>
+              <h2>Plans &amp; pricing</h2>
+              {plans.length === 0 ? (
+                <p className="muted">No plans configured. Create the first plan before approving schools.</p>
+              ) : (
+                <div className="table-wrap compact">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Monthly</th>
+                        <th>Quarterly</th>
+                        <th>Annual</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {plans.map((plan) => (
+                        <tr key={plan.code}>
+                          <td>
+                            <strong>{plan.code}</strong>
+                            <div className="sub">{plan.description}</div>
+                          </td>
+                          <td>{plan.name}</td>
+                          <td>{formatKes(plan.monthlyPriceKes)}</td>
+                          <td>{formatKes(plan.quarterlyPriceKes)}</td>
+                          <td>{formatKes(plan.annualPriceKes)}</td>
+                          <td>
+                            <span className={`badge ${plan.active ? 'status-active' : 'status-archived'}`}>
+                              {plan.active ? 'ACTIVE' : 'INACTIVE'}
+                            </span>
+                          </td>
+                          <td>
+                            {canManage && (
+                              <button className="button ghost small" type="button" onClick={() => editPlan(plan)}>
+                                Edit
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {canManage && (
+                <form className="stack-form" onSubmit={submitPlan}>
+                  <h3>{editingPlan ? `Edit ${editingPlan.code}` : 'New plan'}</h3>
+                  <div className="two-col">
+                    <label className="field">
+                      <span>Code</span>
+                      <input
+                        value={planCode}
+                        onChange={(event) => setPlanCode(event.target.value.toUpperCase())}
+                        placeholder="STANDARD"
+                        required
+                        maxLength={30}
+                        disabled={editingPlan !== null}
+                      />
+                    </label>
+                    <label className="field">
+                      <span>Name</span>
+                      <input value={planName} onChange={(event) => setPlanName(event.target.value)} required maxLength={80} />
+                    </label>
+                  </div>
+                  <label className="field">
+                    <span>Description</span>
+                    <textarea
+                      value={planDescription}
+                      onChange={(event) => setPlanDescription(event.target.value)}
+                      rows={2}
+                      required
+                      maxLength={500}
+                    />
+                  </label>
+                  <div className="two-col">
+                    <label className="field">
+                      <span>Monthly (KES)</span>
+                      <input type="number" min={0} step="0.01" value={planMonthly} onChange={(event) => setPlanMonthly(event.target.value)} required />
+                    </label>
+                    <label className="field">
+                      <span>Quarterly (KES)</span>
+                      <input type="number" min={0} step="0.01" value={planQuarterly} onChange={(event) => setPlanQuarterly(event.target.value)} required />
+                    </label>
+                    <label className="field">
+                      <span>Annual (KES)</span>
+                      <input type="number" min={0} step="0.01" value={planAnnual} onChange={(event) => setPlanAnnual(event.target.value)} required />
+                    </label>
+                    <label className="field">
+                      <span>Sort order</span>
+                      <input type="number" min={0} value={planSort} onChange={(event) => setPlanSort(Number(event.target.value))} />
+                    </label>
+                  </div>
+                  <label className="checkbox">
+                    <input type="checkbox" checked={planActive} onChange={(event) => setPlanActive(event.target.checked)} />
+                    Active (visible to schools)
+                  </label>
+                  <div className="inline-actions">
+                    <button className="button primary small" type="submit" disabled={planBusy}>
+                      {planBusy ? 'Saving…' : editingPlan ? 'Save plan' : 'Create plan'}
+                    </button>
+                    {editingPlan && (
+                      <button className="button ghost small" type="button" onClick={resetPlanForm}>
+                        Cancel
+                      </button>
+                    )}
+                  </div>
+                </form>
+              )}
+            </div>
+          </>
         )}
       </div>
-    </section>
+    </div>
   );
 }

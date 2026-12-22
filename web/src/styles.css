@@ -1194,3 +1194,253 @@ nav a:hover,
     padding: 0;
   }
 }
+
+/* Platform console dashboard */
+.console-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+  padding: 1.5rem 0 3rem;
+}
+
+.console-sidebar {
+  position: sticky;
+  top: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-height: 62vh;
+  box-shadow: var(--shadow);
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.35rem 0.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-brand div {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.sidebar-brand strong {
+  letter-spacing: 0.08em;
+}
+
+.sidebar-brand span {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.sidebar-nav button {
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 0.65rem 0.8rem;
+  border-radius: 9px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sidebar-nav button:hover {
+  background: #f2f7f6;
+  color: var(--text);
+}
+
+.sidebar-nav button.active {
+  background: rgba(8, 126, 131, 0.12);
+  color: var(--teal-deep);
+}
+
+.nav-badge {
+  background: var(--teal);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  padding: 0.1rem 0.5rem;
+}
+
+.sidebar-foot {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.sidebar-foot div {
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-foot span {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.console-main {
+  min-width: 0;
+}
+
+.console-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.console-topbar h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.7rem;
+  letter-spacing: -0.02em;
+}
+
+.console-topbar .sub {
+  margin: 0;
+}
+
+.welcome-card {
+  background: linear-gradient(135deg, var(--teal), var(--teal-deep));
+  color: #fff;
+  border-radius: 16px;
+  padding: 1.5rem 1.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.25rem;
+}
+
+.welcome-card .eyebrow {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.welcome-card h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.5rem;
+}
+
+.welcome-card .sub {
+  color: rgba(255, 255, 255, 0.85);
+  margin: 0;
+}
+
+.welcome-card .button.primary {
+  background: #fff;
+  color: var(--teal-deep);
+  box-shadow: none;
+}
+
+.welcome-card .button.ghost {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #fff;
+}
+
+.bar-chart {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.bar-chart li {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.bar-label {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.bar-track {
+  height: 10px;
+  background: #eef4f3;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  min-width: 2px;
+}
+
+.bar-chart strong {
+  text-align: right;
+}
+
+.status-fill-pending { background: #e8a23a; }
+.status-fill-trial { background: #0a9298; }
+.status-fill-active { background: #12a05c; }
+.status-fill-restricted { background: #d4712a; }
+.status-fill-suspended { background: #c0392b; }
+.status-fill-archived { background: #8a9aa0; }
+.status-fill-rejected { background: #b04a5a; }
+
+.activity-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.activity-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid #eef5f4;
+}
+
+.activity-list li:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 900px) {
+  .console-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .console-sidebar {
+    position: static;
+    min-height: 0;
+  }
+
+  .sidebar-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
