@@ -220,6 +220,48 @@ export interface Guardian {
   learners: LinkedLearner[];
 }
 
+export type AssessmentStatus = 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'PUBLISHED';
+export type CbcLevel = 'EE' | 'ME' | 'AE' | 'BE';
+
+export interface Assessment {
+  id: string;
+  name: string;
+  assessmentType: string;
+  maxScore: number;
+  status: AssessmentStatus;
+  termId: string;
+  termName: string;
+  classId: string;
+  className: string;
+  streamId: string | null;
+  streamName: string | null;
+  learningAreaId: string;
+  learningAreaName: string;
+  resultCount: number;
+}
+
+export interface AssessmentResult {
+  id: string;
+  learnerId: string;
+  admissionNumber: string;
+  learnerName: string;
+  score: number | null;
+  level: CbcLevel | null;
+  comment: string | null;
+}
+
+export interface AssessmentDetail {
+  assessment: Assessment;
+  results: AssessmentResult[];
+}
+
+export interface ResultInput {
+  learnerId: string;
+  score: number | null;
+  level: CbcLevel | null;
+  comment: string | null;
+}
+
 export interface RegisterSchoolInput {
   schoolName: string;
   slug: string;
@@ -377,6 +419,41 @@ export function createApiClient({ baseUrl = '', fetchImpl = fetch, getToken }: A
       input: { guardianId: string; relationship: string; isPrimary: boolean; canPickup: boolean },
       schoolId?: string | null,
     ) => request<LinkedLearner>(`/api/school/learners/${learnerId}/guardians`, { method: 'POST', body: input, schoolId }),
+
+    // Assessments
+    getAssessments: (schoolId?: string | null, termId?: string, classId?: string) => {
+      const params = new URLSearchParams();
+      if (termId) params.set('termId', termId);
+      if (classId) params.set('classId', classId);
+      const query = params.toString();
+      return request<Assessment[]>(`/api/school/assessments${query ? `?${query}` : ''}`, { schoolId });
+    },
+    getAssessment: (id: string, schoolId?: string | null) =>
+      request<AssessmentDetail>(`/api/school/assessments/${id}`, { schoolId }),
+    createAssessment: (
+      input: {
+        termId: string;
+        classId: string;
+        streamId?: string | null;
+        learningAreaId: string;
+        name: string;
+        assessmentType: string;
+        maxScore: number;
+      },
+      schoolId?: string | null,
+    ) => request<Assessment>('/api/school/assessments', { method: 'POST', body: input, schoolId }),
+    recordAssessmentResults: (id: string, results: ResultInput[], schoolId?: string | null) =>
+      request<AssessmentDetail>(`/api/school/assessments/${id}/results`, {
+        method: 'PUT',
+        body: { results },
+        schoolId,
+      }),
+    submitAssessment: (id: string, schoolId?: string | null) =>
+      request<Assessment>(`/api/school/assessments/${id}/submit`, { method: 'POST', schoolId }),
+    approveAssessment: (id: string, schoolId?: string | null) =>
+      request<Assessment>(`/api/school/assessments/${id}/approve`, { method: 'POST', schoolId }),
+    publishAssessment: (id: string, schoolId?: string | null) =>
+      request<Assessment>(`/api/school/assessments/${id}/publish`, { method: 'POST', schoolId }),
   };
 }
 

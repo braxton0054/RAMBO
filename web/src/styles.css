@@ -988,3 +988,66 @@ nav a:hover,
   object-fit: contain;
   margin-bottom: 0.75rem;
 }
+
+/* Assessment entry */
+.link-button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-weight: 700;
+  color: var(--teal-deep);
+  cursor: pointer;
+  text-align: left;
+}
+
+.link-button:hover {
+  text-decoration: underline;
+}
+
+.score-input {
+  width: 5rem;
+  border: 1px solid #c9dcda;
+  border-radius: 7px;
+  padding: 0.35rem 0.5rem;
+}
+
+.data-table select {
+  border: 1px solid #c9dcda;
+  border-radius: 7px;
+  padding: 0.35rem 0.5rem;
+  background: #fbfefd;
+}
+
+.data-table input:not(.score-input) {
+  width: 100%;
+  min-width: 9rem;
+  border: 1px solid #c9dcda;
+  border-radius: 7px;
+  padding: 0.35rem 0.5rem;
+}
+
+.data-table input:disabled,
+.data-table select:disabled {
+  background: #f2f6f5;
+  color: var(--muted);
+}
+
+.status-draft {
+  background: #eef1f2;
+  color: #58676c;
+}
+
+.status-submitted {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.status-approved {
+  background: #e4f3f2;
+  color: var(--teal-deep);
+}
+
+.status-published {
+  background: var(--success-bg);
+  color: var(--success);
+}

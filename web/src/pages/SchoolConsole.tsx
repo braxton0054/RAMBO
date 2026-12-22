@@ -10,6 +10,7 @@ import { api, SCHOOL_KEY } from '../api';
 import { Link, navigate } from '../router';
 import AcademicsPanel from './AcademicsPanel';
 import GuardiansPanel from './GuardiansPanel';
+import AssessmentsPanel from './AssessmentsPanel';
 
 interface Props {
   session: User | null;
@@ -47,7 +48,7 @@ export default function SchoolConsole({ session, authReady, onSignOut }: Props) 
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
-  const [tab, setTab] = useState<'learners' | 'academics' | 'guardians'>('learners');
+  const [tab, setTab] = useState<'learners' | 'academics' | 'assessments' | 'guardians'>('learners');
 
   const load = useCallback(async () => {
     if (!session) return;
@@ -299,6 +300,9 @@ export default function SchoolConsole({ session, authReady, onSignOut }: Props) 
         <button type="button" className={`pill ${tab === 'academics' ? 'active' : ''}`} onClick={() => setTab('academics')}>
           Academics
         </button>
+        <button type="button" className={`pill ${tab === 'assessments' ? 'active' : ''}`} onClick={() => setTab('assessments')}>
+          Assessments
+        </button>
         <button type="button" className={`pill ${tab === 'guardians' ? 'active' : ''}`} onClick={() => setTab('guardians')}>
           Guardians
         </button>
@@ -306,6 +310,15 @@ export default function SchoolConsole({ session, authReady, onSignOut }: Props) 
 
       {tab === 'academics' && (
         <AcademicsPanel schoolId={schoolId} canManage={dashboard?.roleCode === 'SCHOOL_ADMIN'} />
+      )}
+
+      {tab === 'assessments' && (
+        <AssessmentsPanel
+          schoolId={schoolId}
+          learners={learners}
+          canManage={dashboard ? ['SCHOOL_ADMIN', 'TEACHER'].includes(dashboard.roleCode) : false}
+          canApprove={dashboard?.roleCode === 'SCHOOL_ADMIN'}
+        />
       )}
 
       {tab === 'guardians' && (
