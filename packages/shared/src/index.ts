@@ -267,6 +267,21 @@ export interface ResultInput {
   comment: string | null;
 }
 
+export interface StaffMember {
+  membershipId: string;
+  userId: string;
+  email: string;
+  displayName: string;
+  roleCode: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface InviteStaffResult {
+  staff: StaffMember;
+  temporaryPassword: string | null;
+}
+
 export interface RegisterSchoolInput {
   schoolName: string;
   slug: string;
@@ -482,6 +497,25 @@ export function createApiClient({ baseUrl = '', fetchImpl = fetch, getToken }: A
       request<Assessment>(`/api/school/assessments/${id}/approve`, { method: 'POST', schoolId }),
     publishAssessment: (id: string, schoolId?: string | null) =>
       request<Assessment>(`/api/school/assessments/${id}/publish`, { method: 'POST', schoolId }),
+
+    // Staff
+    getStaff: (schoolId?: string | null) => request<StaffMember[]>('/api/school/staff', { schoolId }),
+    inviteStaff: (
+      input: { email: string; displayName: string; roleCode: string },
+      schoolId?: string | null,
+    ) => request<InviteStaffResult>('/api/school/staff', { method: 'POST', body: input, schoolId }),
+    changeStaffRole: (membershipId: string, roleCode: string, schoolId?: string | null) =>
+      request<StaffMember>(`/api/school/staff/${membershipId}/role`, {
+        method: 'PUT',
+        body: { roleCode },
+        schoolId,
+      }),
+    changeStaffStatus: (membershipId: string, status: 'ACTIVE' | 'SUSPENDED', schoolId?: string | null) =>
+      request<StaffMember>(`/api/school/staff/${membershipId}/status`, {
+        method: 'PUT',
+        body: { status },
+        schoolId,
+      }),
   };
 }
 
