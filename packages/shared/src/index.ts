@@ -159,6 +159,67 @@ export interface Learner {
   updatedAt: string;
 }
 
+export interface Term {
+  id: string;
+  academicYearId: string;
+  name: string;
+  sequence: number;
+  startsOn: string;
+  endsOn: string;
+  status: string;
+}
+
+export interface AcademicYear {
+  id: string;
+  name: string;
+  startsOn: string;
+  endsOn: string;
+  status: string;
+  terms: Term[];
+}
+
+export interface Stream {
+  id: string;
+  classId: string;
+  name: string;
+  classTeacherMembershipId: string | null;
+  classTeacherName: string | null;
+}
+
+export interface SchoolClass {
+  id: string;
+  name: string;
+  level: string | null;
+  sortOrder: number;
+  streams: Stream[];
+}
+
+export interface LearningArea {
+  id: string;
+  code: string;
+  name: string;
+}
+
+export interface LinkedLearner {
+  guardianId: string;
+  learnerId: string;
+  admissionNumber: string | null;
+  learnerName: string;
+  relationship: string;
+  isPrimary: boolean;
+  canPickup: boolean;
+}
+
+export interface Guardian {
+  id: string;
+  firstName: string;
+  lastName: string;
+  phone: string | null;
+  email: string | null;
+  relationship: string;
+  learners: LinkedLearner[];
+}
+
 export interface RegisterSchoolInput {
   schoolName: string;
   slug: string;
@@ -285,6 +346,37 @@ export function createApiClient({ baseUrl = '', fetchImpl = fetch, getToken }: A
     getLearners: (schoolId?: string | null) => request<Learner[]>('/api/school/learners', { schoolId }),
     createLearner: (input: { admissionNumber: string; firstName: string; lastName: string }, schoolId?: string | null) =>
       request<Learner>('/api/school/learners', { method: 'POST', body: input, schoolId }),
+
+    // Academic structure
+    getAcademicYears: (schoolId?: string | null) => request<AcademicYear[]>('/api/school/academic-years', { schoolId }),
+    createAcademicYear: (input: { name: string; startsOn: string; endsOn: string }, schoolId?: string | null) =>
+      request<AcademicYear>('/api/school/academic-years', { method: 'POST', body: input, schoolId }),
+    createTerm: (
+      yearId: string,
+      input: { name: string; sequence: number; startsOn: string; endsOn: string },
+      schoolId?: string | null,
+    ) => request<Term>(`/api/school/academic-years/${yearId}/terms`, { method: 'POST', body: input, schoolId }),
+    getClasses: (schoolId?: string | null) => request<SchoolClass[]>('/api/school/classes', { schoolId }),
+    createClass: (input: { name: string; level?: string; sortOrder: number }, schoolId?: string | null) =>
+      request<SchoolClass>('/api/school/classes', { method: 'POST', body: input, schoolId }),
+    createStream: (classId: string, input: { name: string; classTeacherMembershipId?: string | null }, schoolId?: string | null) =>
+      request<Stream>(`/api/school/classes/${classId}/streams`, { method: 'POST', body: input, schoolId }),
+    getLearningAreas: (schoolId?: string | null) =>
+      request<LearningArea[]>('/api/school/learning-areas', { schoolId }),
+    createLearningArea: (input: { code: string; name: string }, schoolId?: string | null) =>
+      request<LearningArea>('/api/school/learning-areas', { method: 'POST', body: input, schoolId }),
+
+    // Guardians
+    getGuardians: (schoolId?: string | null) => request<Guardian[]>('/api/school/guardians', { schoolId }),
+    createGuardian: (
+      input: { firstName: string; lastName: string; phone?: string; email?: string; relationship: string },
+      schoolId?: string | null,
+    ) => request<Guardian>('/api/school/guardians', { method: 'POST', body: input, schoolId }),
+    linkGuardian: (
+      learnerId: string,
+      input: { guardianId: string; relationship: string; isPrimary: boolean; canPickup: boolean },
+      schoolId?: string | null,
+    ) => request<LinkedLearner>(`/api/school/learners/${learnerId}/guardians`, { method: 'POST', body: input, schoolId }),
   };
 }
 

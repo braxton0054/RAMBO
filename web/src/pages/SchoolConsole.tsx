@@ -8,6 +8,8 @@ import {
 } from '@ramobo/shared';
 import { api, SCHOOL_KEY } from '../api';
 import { Link, navigate } from '../router';
+import AcademicsPanel from './AcademicsPanel';
+import GuardiansPanel from './GuardiansPanel';
 
 interface Props {
   session: User | null;
@@ -45,6 +47,7 @@ export default function SchoolConsole({ session, authReady, onSignOut }: Props) 
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
+  const [tab, setTab] = useState<'learners' | 'academics' | 'guardians'>('learners');
 
   const load = useCallback(async () => {
     if (!session) return;
@@ -289,6 +292,31 @@ export default function SchoolConsole({ session, authReady, onSignOut }: Props) 
         </div>
       )}
 
+      <div className="toolbar">
+        <button type="button" className={`pill ${tab === 'learners' ? 'active' : ''}`} onClick={() => setTab('learners')}>
+          Learners
+        </button>
+        <button type="button" className={`pill ${tab === 'academics' ? 'active' : ''}`} onClick={() => setTab('academics')}>
+          Academics
+        </button>
+        <button type="button" className={`pill ${tab === 'guardians' ? 'active' : ''}`} onClick={() => setTab('guardians')}>
+          Guardians
+        </button>
+      </div>
+
+      {tab === 'academics' && (
+        <AcademicsPanel schoolId={schoolId} canManage={dashboard?.roleCode === 'SCHOOL_ADMIN'} />
+      )}
+
+      {tab === 'guardians' && (
+        <GuardiansPanel
+          schoolId={schoolId}
+          learners={learners}
+          canManage={dashboard?.roleCode === 'SCHOOL_ADMIN'}
+        />
+      )}
+
+      {tab === 'learners' && (
       <div className="split-grid">
         <div className="panel inset">
           <div className="eyebrow">Admissions</div>
@@ -371,6 +399,7 @@ export default function SchoolConsole({ session, authReady, onSignOut }: Props) 
           )}
         </div>
       </div>
+      )}
     </section>
   );
 }
