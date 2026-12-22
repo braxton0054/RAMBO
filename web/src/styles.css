@@ -1444,3 +1444,127 @@ nav a:hover,
     flex-wrap: wrap;
   }
 }
+
+/* Full-bleed platform console */
+.console-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top right, rgba(8, 126, 131, 0.08), transparent 30rem),
+    #f2f7f6;
+  padding: 1.25rem 1.75rem 2rem;
+}
+
+.console-page .console-layout {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0;
+}
+
+/* Dark branded console sidebar */
+.console-sidebar {
+  background: linear-gradient(180deg, #0a4044 0%, #075e63 55%, #064a4e 100%);
+  color: #eaf6f5;
+  border: 0;
+}
+
+.sidebar-brand {
+  border-bottom-color: rgba(255, 255, 255, 0.14);
+}
+
+.sidebar-brand strong {
+  color: #fff;
+}
+
+.sidebar-brand span {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.sidebar-brand img {
+  background: #fff;
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.sidebar-nav button {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.sidebar-nav button:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.sidebar-nav button.active {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+.nav-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.nav-badge {
+  background: #fff;
+  color: var(--teal-deep);
+}
+
+.sidebar-foot {
+  border-top-color: rgba(255, 255, 255, 0.14);
+}
+
+.sidebar-foot .sidebar-user {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.sidebar-user div {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.sidebar-user strong {
+  color: #fff;
+  font-size: 0.88rem;
+}
+
+.sidebar-user span {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.sidebar-foot .button.ghost {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #fff;
+}
+
+.sidebar-foot .button.ghost:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.empty-state p {
+  margin: 0;
+}

@@ -72,7 +72,6 @@ export default function HomePage({ session }: { session: User | null }) {
   return (
     <>
       <section className="hero">
-        <img className="hero-logo" src="/ramobo-logo.svg" alt="RAMOBO logo" width={88} height={88} />
         <div className="eyebrow">CBC School Management · Kenya</div>
         <h1>
           One workspace for your <span>whole school.</span>

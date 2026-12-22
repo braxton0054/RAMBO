@@ -88,6 +88,10 @@ export default function App() {
     );
   }
 
+  if (pathname === '/platform') {
+    return <div className="console-page">{page}</div>;
+  }
+
   return (
     <div className="page">
       <header className="site-header">

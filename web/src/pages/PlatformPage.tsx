@@ -45,6 +45,37 @@ function statusLabel(status: string) {
   return status.charAt(0) + status.slice(1).toLowerCase();
 }
 
+function NavIcon({ name }: { name: View }) {
+  if (name === 'overview') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+        <path fill="currentColor" d="M3 3h8v8H3V3Zm10 0h8v5h-8V3ZM3 13h8v8H3v-8Zm10-3h8v11h-8V10Z" />
+      </svg>
+    );
+  }
+  if (name === 'schools') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+        <path fill="currentColor" d="M12 3 2 8v2h20V8L12 3ZM4 12v7H2v2h20v-2h-2v-7h-2v7h-3v-7h-2v7h-3v-7H6v7H4v-7H4Z" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+      <path fill="currentColor" d="M21 11.2V4h-7.2L2 16l5 5L21 11.2ZM17.5 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z" />
+    </svg>
+  );
+}
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('');
+}
+
 export default function PlatformPage({ session, authReady, onSignOut }: Props) {
   const [view, setView] = useState<View>('overview');
   const [filter, setFilter] = useState('PENDING');
@@ -235,7 +266,7 @@ export default function PlatformPage({ session, authReady, onSignOut }: Props) {
           <img src="/ramobo-logo.svg" alt="RAMOBO logo" width={34} height={34} />
           <div>
             <strong>RAMOBO</strong>
-            <span>Platform</span>
+            <span>Platform console</span>
           </div>
         </Link>
         <nav className="sidebar-nav" aria-label="Platform">
@@ -246,15 +277,21 @@ export default function PlatformPage({ session, authReady, onSignOut }: Props) {
               className={view === item ? 'active' : ''}
               onClick={() => setView(item)}
             >
-              {VIEW_TITLES[item].title}
+              <span className="nav-label">
+                <NavIcon name={item} />
+                {VIEW_TITLES[item].title}
+              </span>
               {item === 'schools' && pending > 0 && <span className="nav-badge">{pending}</span>}
             </button>
           ))}
         </nav>
         <div className="sidebar-foot">
-          <div>
-            <strong>{session.displayName}</strong>
-            <span>{PLATFORM_ROLE_LABELS[session.platformRole] ?? session.platformRole}</span>
+          <div className="sidebar-user">
+            <span className="avatar">{initials(session.displayName)}</span>
+            <div>
+              <strong>{session.displayName}</strong>
+              <span>{PLATFORM_ROLE_LABELS[session.platformRole] ?? session.platformRole}</span>
+            </div>
           </div>
           <button
             className="button ghost small"
@@ -367,7 +404,12 @@ export default function PlatformPage({ session, authReady, onSignOut }: Props) {
                 <div className="eyebrow">Latest</div>
                 <h2>Recent registrations</h2>
                 {schools.length === 0 ? (
-                  <p className="muted">Nothing here yet.</p>
+                  <div className="empty-state">
+                    <p className="muted">No school has registered yet.</p>
+                    <Link className="button ghost small" to="/register">
+                      Open the registration page
+                    </Link>
+                  </div>
                 ) : (
                   <ul className="activity-list">
                     {schools.slice(0, 6).map((school) => (
