@@ -338,6 +338,27 @@ export interface FeeStatement {
   payments: Payment[];
 }
 
+export type AttendanceStatus = 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED';
+
+export interface AttendanceEntry {
+  id: string;
+  learnerId: string;
+  admissionNumber: string;
+  learnerName: string;
+  status: AttendanceStatus;
+  note: string | null;
+  updatedAt: string;
+}
+
+export interface AttendanceDay {
+  date: string;
+  recorded: number;
+  present: number;
+  absent: number;
+  excused: number;
+  entries: AttendanceEntry[];
+}
+
 export interface RegisterSchoolInput {
   schoolName: string;
   slug: string;
@@ -588,6 +609,20 @@ export function createApiClient({ baseUrl = '', fetchImpl = fetch, getToken }: A
       schoolId?: string | null,
     ) => request<Receipt>('/api/school/payments', { method: 'POST', body: input, schoolId }),
     getPayments: (schoolId?: string | null) => request<Receipt[]>('/api/school/payments', { schoolId }),
+
+    // Attendance
+    getAttendance: (date: string, schoolId?: string | null) =>
+      request<AttendanceDay>(`/api/school/attendance?date=${encodeURIComponent(date)}`, { schoolId }),
+    recordAttendance: (
+      date: string,
+      entries: { learnerId: string; status: string; note?: string | null }[],
+      schoolId?: string | null,
+    ) =>
+      request<AttendanceDay>('/api/school/attendance', {
+        method: 'POST',
+        body: { date, entries },
+        schoolId,
+      }),
   };
 }
 

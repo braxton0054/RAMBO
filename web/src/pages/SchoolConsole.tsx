@@ -13,6 +13,7 @@ import GuardiansPanel from './GuardiansPanel';
 import AssessmentsPanel from './AssessmentsPanel';
 import StaffPanel from './StaffPanel';
 import FeesPanel from './FeesPanel';
+import AttendancePanel from './AttendancePanel';
 
 interface Props {
   session: User | null;
@@ -50,7 +51,7 @@ export default function SchoolConsole({ session, authReady, onSignOut }: Props) 
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
-  const [tab, setTab] = useState<'learners' | 'academics' | 'assessments' | 'guardians' | 'staff' | 'fees'>('learners');
+  const [tab, setTab] = useState<'learners' | 'attendance' | 'academics' | 'assessments' | 'guardians' | 'staff' | 'fees'>('learners');
 
   const load = useCallback(async () => {
     if (!session) return;
@@ -299,6 +300,9 @@ export default function SchoolConsole({ session, authReady, onSignOut }: Props) 
         <button type="button" className={`pill ${tab === 'learners' ? 'active' : ''}`} onClick={() => setTab('learners')}>
           Learners
         </button>
+        <button type="button" className={`pill ${tab === 'attendance' ? 'active' : ''}`} onClick={() => setTab('attendance')}>
+          Attendance
+        </button>
         <button type="button" className={`pill ${tab === 'academics' ? 'active' : ''}`} onClick={() => setTab('academics')}>
           Academics
         </button>
@@ -315,6 +319,14 @@ export default function SchoolConsole({ session, authReady, onSignOut }: Props) 
           Fees
         </button>
       </div>
+
+      {tab === 'attendance' && (
+        <AttendancePanel
+          schoolId={schoolId}
+          learners={learners}
+          canManage={dashboard ? ['SCHOOL_ADMIN', 'TEACHER', 'HEADTEACHER'].includes(dashboard.roleCode) : false}
+        />
+      )}
 
       {tab === 'academics' && (
         <AcademicsPanel schoolId={schoolId} canManage={dashboard?.roleCode === 'SCHOOL_ADMIN'} />
