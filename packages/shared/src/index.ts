@@ -282,6 +282,62 @@ export interface InviteStaffResult {
   temporaryPassword: string | null;
 }
 
+export interface FeeItem {
+  id: string;
+  name: string;
+  amount: number;
+  active: boolean;
+}
+
+export interface FeeCharge {
+  id: string;
+  description: string;
+  amount: number;
+  paid: number;
+  outstanding: number;
+  createdAt: string;
+}
+
+export interface Allocation {
+  chargeId: string;
+  chargeDescription: string;
+  amount: number;
+}
+
+export interface Receipt {
+  paymentId: string;
+  receiptNumber: string | null;
+  learnerId: string;
+  amount: number;
+  method: string;
+  reference: string | null;
+  allocated: number;
+  unallocated: number;
+  allocations: Allocation[];
+  paidAt: string;
+}
+
+export interface Payment {
+  id: string;
+  amount: number;
+  method: string;
+  reference: string | null;
+  receiptNumber: string | null;
+  paidAt: string;
+  allocations: Allocation[];
+}
+
+export interface FeeStatement {
+  learnerId: string;
+  learnerName: string;
+  admissionNumber: string;
+  totalCharged: number;
+  totalPaid: number;
+  balance: number;
+  charges: FeeCharge[];
+  payments: Payment[];
+}
+
 export interface RegisterSchoolInput {
   schoolName: string;
   slug: string;
@@ -516,6 +572,22 @@ export function createApiClient({ baseUrl = '', fetchImpl = fetch, getToken }: A
         body: { status },
         schoolId,
       }),
+
+    // Fees and payments
+    getFeeItems: (schoolId?: string | null) => request<FeeItem[]>('/api/school/fee-items', { schoolId }),
+    createFeeItem: (input: { name: string; amount: number }, schoolId?: string | null) =>
+      request<FeeItem>('/api/school/fee-items', { method: 'POST', body: input, schoolId }),
+    createCharge: (
+      input: { learnerId: string; termId?: string | null; feeItemId?: string | null; description: string; amount: number },
+      schoolId?: string | null,
+    ) => request<FeeCharge>('/api/school/fee-charges', { method: 'POST', body: input, schoolId }),
+    getStatement: (learnerId: string, schoolId?: string | null) =>
+      request<FeeStatement>(`/api/school/learners/${learnerId}/statement`, { schoolId }),
+    recordPayment: (
+      input: { learnerId: string; amount: number; method: string; reference?: string },
+      schoolId?: string | null,
+    ) => request<Receipt>('/api/school/payments', { method: 'POST', body: input, schoolId }),
+    getPayments: (schoolId?: string | null) => request<Receipt[]>('/api/school/payments', { schoolId }),
   };
 }
 
