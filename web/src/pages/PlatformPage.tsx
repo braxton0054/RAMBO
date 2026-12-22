@@ -67,6 +67,24 @@ function NavIcon({ name }: { name: View }) {
   );
 }
 
+function StatIcon({ name }: { name: 'schools' | 'pending' | 'trials' | 'active' | 'suspended' | 'plans' }) {
+  const paths: Record<string, string> = {
+    schools: 'M12 3 2 8v2h20V8L12 3ZM4 12v7H2v2h20v-2h-2v-7h-2v7h-3v-7h-2v7H6v-7H4Z',
+    pending: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 10.6 4 2.3-1 1.7-5-2.9V6h2v6.6Z',
+    trials: 'M13 2 4 14h6l-1 8 9-12h-6l1-8Z',
+    active: 'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z',
+    suspended: 'M6 5h4v14H6V5Zm8 0h4v14h-4V5Z',
+    plans: 'M21 11.2V4h-7.2L2 16l5 5L21 11.2ZM17.5 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z',
+  };
+  return (
+    <span className="stat-icon">
+      <svg viewBox="0 0 24 24" aria-hidden="true" width="17" height="17">
+        <path fill="currentColor" d={paths[name]} />
+      </svg>
+    </span>
+  );
+}
+
 function initials(name: string) {
   return name
     .split(/\s+/)
@@ -315,9 +333,6 @@ export default function PlatformPage({ session, authReady, onSignOut }: Props) {
             <button className="button ghost small" type="button" onClick={() => void load()}>
               Refresh
             </button>
-            <Link className="button ghost small" to="/">
-              View site
-            </Link>
           </div>
         </header>
 
@@ -348,27 +363,45 @@ export default function PlatformPage({ session, authReady, onSignOut }: Props) {
 
             <div className="stat-grid">
               <article className="stat-card">
-                <span>Total schools</span>
+                <div className="stat-top">
+                  <span>Total schools</span>
+                  <StatIcon name="schools" />
+                </div>
                 <strong>{summary?.totalSchools ?? 0}</strong>
               </article>
               <article className="stat-card accent">
-                <span>Pending approvals</span>
+                <div className="stat-top">
+                  <span>Pending approvals</span>
+                  <StatIcon name="pending" />
+                </div>
                 <strong>{pending}</strong>
               </article>
               <article className="stat-card">
-                <span>Active trials</span>
+                <div className="stat-top">
+                  <span>Active trials</span>
+                  <StatIcon name="trials" />
+                </div>
                 <strong>{summary?.activeTrials ?? 0}</strong>
               </article>
               <article className="stat-card">
-                <span>Active schools</span>
+                <div className="stat-top">
+                  <span>Active schools</span>
+                  <StatIcon name="active" />
+                </div>
                 <strong>{summary?.activeSchools ?? 0}</strong>
               </article>
               <article className="stat-card">
-                <span>Suspended</span>
+                <div className="stat-top">
+                  <span>Suspended</span>
+                  <StatIcon name="suspended" />
+                </div>
                 <strong>{summary?.suspendedSchools ?? 0}</strong>
               </article>
               <article className="stat-card">
-                <span>Active plans</span>
+                <div className="stat-top">
+                  <span>Active plans</span>
+                  <StatIcon name="plans" />
+                </div>
                 <strong>{activePlans.length}</strong>
               </article>
             </div>

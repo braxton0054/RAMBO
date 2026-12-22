@@ -10,6 +10,17 @@ import PlatformPage from './pages/PlatformPage';
 import SchoolConsole from './pages/SchoolConsole';
 import PublicSchoolPage from './pages/PublicSchoolPage';
 
+function RedirectTo({ to }: { to: string }) {
+  useEffect(() => {
+    navigate(to);
+  }, [to]);
+  return (
+    <section className="panel narrow">
+      <p className="muted">Opening your dashboard…</p>
+    </section>
+  );
+}
+
 export default function App() {
   const pathname = usePathname();
   const native = isNativeShell();
@@ -90,6 +101,10 @@ export default function App() {
 
   if (pathname === '/platform') {
     return <div className="console-page">{page}</div>;
+  }
+
+  if (session && (pathname === '/' || pathname === '/login')) {
+    return <RedirectTo to={session.platformRole ? '/platform' : '/app'} />;
   }
 
   return (

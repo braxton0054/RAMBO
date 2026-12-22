@@ -1568,3 +1568,36 @@ nav a:hover,
 .empty-state p {
   margin: 0;
 }
+
+/* Stat card refinements */
+.stat-card {
+  transition: box-shadow 140ms ease, transform 140ms ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(7, 94, 99, 0.12);
+}
+
+.stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.stat-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--teal-deep);
+  background: #e4f3f2;
+  flex-shrink: 0;
+}
+
+.stat-card.accent .stat-icon {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
